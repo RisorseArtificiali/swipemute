@@ -113,11 +113,24 @@ class MuteSession(
     private inner class Ops : MuteOps {
         // Lazy because the prefs need the base context; first touched on this thread, not on a swipe.
         // The meeting's own mute first, so everyone sees it; the system mute when it is out of reach. Of the two ways
-        // to it, the call notification's action works with the phone locked, the button on screen only unlocked.
+        // to it, the call notification's action works with the screen off, the button only on screen, which may be
+        // over the lock screen; a swipe may wake the screen for it (ScreenWaker).
         private val screen by lazy { AccessibilityButtonFinder(context) }
-        private val buttons by lazy {
-            val notification = NotificationButtonFinder { EventLog.append(context, LogLine.muteError(AudioEvent.now(), it)) }
-            ButtonMuteAction.forApps(MeetingApps.load(context), notification.orElse(screen))
+        private val apps by lazy { MeetingApps.load(context) }
+        private val notification by lazy { NotificationButtonFinder { EventLog.append(context, LogLine.muteError(AudioEvent.now(), it)) } }
+        private val buttons by lazy { ButtonMuteAction.forApps(apps, notification.orElse(screen)) }
+        private val waker by lazy {
+            ScreenWaker(context, screen, {
+                wakeTarget(
+                    apps,
+                    // Its window shown in this call, its mute held, or its ongoing call notification posted.
+                    {
+                        it.packageName in MeetButtonService.seenInCall || mute.holds(ButtonMuteAction.PREFIX + it.packageName) ||
+                            CallNotificationListener.callActions(it.packageName).isNotEmpty()
+                    },
+                    { notification.find(it) != null },
+                )
+            }) { EventLog.append(context, it) }
         }
         private val audio by lazy { context.getSystemService(AudioManager::class.java) }
         private val vibrator by lazy { context.getSystemService(Vibrator::class.java) }
@@ -135,7 +148,12 @@ class MuteSession(
 
         override fun command(command: Command, time: String, source: Source) {
             EventLog.append(context, LogLine.command(time, command, source, phoneState()))
-            val outcome = mute.onCommand(command)
+            // A broken wake must never cost the mute: the command goes on with the screen as it was.
+            val woke = try { waker.wake() } catch (e: RuntimeException) {
+                EventLog.append(context, LogLine.muteError(AudioEvent.now(), "wake ${e.javaClass.simpleName}"))
+                false
+            }
+            val outcome = try { mute.onCommand(command) } finally { if (woke) waker.sleep() }
             EventLog.append(context, LogLine.mic(time, outcome, source))
             liftFailed = null
             val muted = mute.isMuted()
@@ -162,6 +180,7 @@ class MuteSession(
         }
 
         override fun release(refresh: Boolean, callOver: Boolean) {
+            if (callOver) waker.callEnded()
             val outcome = mute.release(callOver)
             liftFailed = null
             if (closing && !callOver) stopped = outcome?.pending?.firstOrNull()

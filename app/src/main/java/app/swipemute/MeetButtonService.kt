@@ -2,7 +2,6 @@ package app.swipemute
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
-import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -47,6 +46,7 @@ class MeetButtonService : AccessibilityService() {
     // Meet and Teams send many events while a meeting runs: at most one notice per interval. Not a debounce,
     // because a video meeting changes its screen without pause and would postpone the notice forever.
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        event.packageName?.toString()?.let(seenInCall::add)
         if (!handler.hasCallbacks(notify)) handler.postDelayed(notify, INTERVAL_MILLIS)
     }
 
@@ -101,6 +101,12 @@ class MeetButtonService : AccessibilityService() {
     companion object {
         private const val INTERVAL_MILLIS = 300L
 
+        /**
+         * Meeting apps that showed a window since the last call ended: a swipe with the screen off may wake it only for
+         * these. The configuration limits events to the meeting apps.
+         */
+        val seenInCall: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
         private val _instance = MutableStateFlow<MeetButtonService?>(null)
         /** The connected service, null while the user has it off. */
         val instance: StateFlow<MeetButtonService?> = _instance
@@ -126,16 +132,16 @@ class MeetButtonService : AccessibilityService() {
 /** Finds the button through [MeetButtonService], when the user has turned it on. */
 class AccessibilityButtonFinder(context: Context) : ButtonFinder {
     private val power = context.getSystemService(PowerManager::class.java)
-    private val keyguard = context.getSystemService(KeyguardManager::class.java)
 
     /** Window searches since the last [takeSearches], to measure what a meeting costs. Mute thread only. */
     private var searches = 0
 
     fun takeSearches() = searches.also { searches = 0 }
 
-    // With the screen off or locked a press would not reach the meeting, even if the window can be read.
+    // With the screen off a press would not reach the meeting. Locked is fine: Android lists only the windows on screen,
+    // and Meet shows its call over the lock screen, where a press reaches the meeting (measured 2026-12-11).
     override fun find(app: MeetingApp): MeetingButton? {
-        if (!power.isInteractive || keyguard.isKeyguardLocked) return null
+        if (!power.isInteractive) return null
         val service = MeetButtonService.instance.value ?: return null
         searches++
         val node = service.find(app) ?: return null

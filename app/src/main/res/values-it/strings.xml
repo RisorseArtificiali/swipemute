@@ -47,7 +47,7 @@
     <string name="accessibility_label">SwipeMute: pulsante muto della riunione</string>
     <string name="accessibility_description">Permette a SwipeMute di premere il pulsante del microfono di Google Meet e Microsoft Teams quando scorri, così la riunione ti mostra muto a tutti. SwipeMute guarda solo quelle due app e legge solo il pulsante del microfono. Nota anche i tasti del volume del telefono, perché una pressione non sia presa per uno scorrimento, e ignora tutti gli altri tasti. Non salva nulla.</string>
     <string name="button_title">Premi il pulsante muto della riunione</string>
-    <string name="button_on_text">Attivo: con Meet o Teams a schermo e il telefono sbloccato, lo scorrimento preme il loro pulsante del microfono, così tutti ti vedono muto. Altrimenti si usa il muto di sistema.</string>
+    <string name="button_on_text">Attivo: con Meet o Teams a schermo, lo scorrimento preme il loro pulsante del microfono, così tutti ti vedono muto. Altrimenti si usa il muto di sistema.</string>
     <string name="button_off_text">Spento: il microfono viene mutato dal sistema, e Meet continua a mostrarlo attivo</string>
     <string name="button_open_settings">Apri le impostazioni di accessibilità</string>
     <string name="channel_waiting">Muto ancora attivo nella riunione</string>
@@ -65,4 +65,8 @@
     <string name="notification_on_text">Acceso: in una chiamata Teams lo swipe usa il pulsante Mute della notifica di Teams, così tutti vedono il cambio, anche a telefono bloccato. SwipeMute legge solo le notifiche di chiamata in corso di Teams e Meet.</string>
     <string name="notification_off_text">Spento: a telefono bloccato Teams continua a mostrarti attivo, e togliere un muto messo con il suo pulsante aspetta finché non sblocchi.</string>
     <string name="notification_grant">Consenti l\'accesso alle notifiche</string>
+    <string name="wake_title">Accendi lo schermo per Meet</string>
+    <string name="wake_on_text">Attivo: in una chiamata Meet con il telefono bloccato, lo scorrimento accende lo schermo per circa un secondo, preme il pulsante del microfono di Meet e rispegne lo schermo. Il telefono resta bloccato, e tutti vedono il cambio.</string>
+    <string name="wake_off_text">Spento: con il telefono bloccato, gli altri continuano a vederti con il microfono acceso in Meet, e togliere un muto messo con il suo pulsante aspetta lo sblocco.</string>
+    <string name="wake_needs_button">Serve \"Premi il pulsante muto della riunione\" attivo.</string>
 </resources>

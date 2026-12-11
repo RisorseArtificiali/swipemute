@@ -48,6 +48,10 @@ object LogLine {
     fun bubbleRefused(time: String, reason: String) = "$time bubble $REFUSED $reason"
     fun muteError(time: String, error: String) = "$time mute error $error"
     fun exportFailed(time: String, error: String) = "$time export failed $error"
+    /** The screen woken for a press on [pkg]'s button with the phone locked: whether the button showed up, and when. */
+    fun wake(time: String, pkg: String, ready: Boolean, millis: Long) = "$time wake $pkg ready=$ready ms=$millis"
+    /** The screen woken for a press could not be turned off again: the accessibility service went away or refused. */
+    fun wakeNotUndone(time: String) = "$time wake screen left on"
     /** How many times the meeting's window was searched during the call that just ended. */
     fun buttonSearches(time: String, count: Int) = "$time button searches $count"
 

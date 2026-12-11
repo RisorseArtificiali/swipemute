@@ -38,26 +38,19 @@ object BubbleRules {
 
 /** The user's switch and the overlay permission, shared by the screen and the service. */
 object BubbleSettings {
-    private const val PREFS = "bubble"
-    private const val ENABLED = "enabled"
+    private val toggle = Toggle("bubble", default = true)
 
-    private val _enabled = MutableStateFlow(true)
-    val enabled: StateFlow<Boolean> = _enabled
+    val enabled: StateFlow<Boolean> = toggle.enabled
     private val _allowed = MutableStateFlow(false)
     val allowed: StateFlow<Boolean> = _allowed
 
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-
     /** The permission is granted or revoked in the system settings, so it is read again at each use. */
     fun refresh(context: Context) {
-        _enabled.value = prefs(context).getBoolean(ENABLED, true)
+        toggle.refresh(context)
         _allowed.value = Settings.canDrawOverlays(context)
     }
 
-    fun setEnabled(context: Context, on: Boolean) {
-        prefs(context).edit { putBoolean(ENABLED, on) }
-        _enabled.value = on
-    }
+    fun setEnabled(context: Context, on: Boolean) = toggle.setEnabled(context, on)
 }
 
 /**

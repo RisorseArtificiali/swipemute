@@ -46,6 +46,8 @@ class ListenerService : Service() {
         log(LogLine.mode(AudioEvent.now(), mode))
         // The mode is the call's end the meeting cost is counted on; the SCO end below may follow it.
         if (callEnded) {
+            // At the end, not the start: a meeting's window may come before the call's audio mode.
+            MeetButtonService.seenInCall.clear()
             session.post { release() }
             // Its own post: a failing release must not move this call's count onto the next one.
             session.post { countSearches() }
@@ -157,6 +159,7 @@ class ListenerService : Service() {
         _inCall.value = LogLine.isCall(audio.mode)
         _running.value = true
         BubbleSettings.refresh(this)
+        WakeSettings.refresh(this)
         scope.launch {
             combine(_inCall, _micMuted, BubbleSettings.enabled, BubbleSettings.allowed) { inCall, muted, enabled, allowed ->
                 if (BubbleRules.visible(inCall, enabled, allowed)) muted else null

@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
         // The overlay permission and notification access are granted in the system settings: read it again on the way back.
         BubbleSettings.refresh(this)
         CallNotificationListener.refresh(this)
+        WakeSettings.refresh(this)
     }
 
     @Composable
@@ -127,6 +128,7 @@ class MainActivity : ComponentActivity() {
             item { BubbleCard() }
             item { ButtonCard() }
             item { NotificationCard() }
+            item { WakeCard() }
             item { HowCard() }
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -281,6 +283,18 @@ class MainActivity : ComponentActivity() {
         SwitchCard(R.string.button_title, if (on) R.string.button_on_text else R.string.button_off_text, on, { openSettings() }) {
             TextButton(onClick = openSettings) { Text(stringResource(R.string.button_open_settings)) }
         }
+    }
+
+    @Composable
+    private fun WakeCard() {
+        val enabled by WakeSettings.enabled.collectAsState()
+        val buttonOn = MeetButtonService.instance.collectAsState().value != null
+        val text = when {
+            !buttonOn -> R.string.wake_needs_button
+            enabled -> R.string.wake_on_text
+            else -> R.string.wake_off_text
+        }
+        SwitchCard(R.string.wake_title, text, enabled && buttonOn, { WakeSettings.setEnabled(this@MainActivity, it) })
     }
 
     @Composable

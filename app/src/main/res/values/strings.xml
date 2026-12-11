@@ -48,7 +48,7 @@
     <string name="accessibility_label">SwipeMute: meeting mute button</string>
     <string name="accessibility_description">Lets SwipeMute press the microphone button of Google Meet and Microsoft Teams when you swipe, so the meeting shows you as muted to everyone. SwipeMute looks only at those two apps and reads only the microphone button. It also notices the phone\'s volume keys, so a key press is not taken for a swipe, and ignores every other key. It stores nothing.</string>
     <string name="button_title">Press the meeting\'s mute button</string>
-    <string name="button_on_text">On: with Meet or Teams on screen and the phone unlocked, a swipe presses their microphone button, so everyone sees you muted. Otherwise the system mute is used.</string>
+    <string name="button_on_text">On: with Meet or Teams on screen, a swipe presses their microphone button, so everyone sees you muted. Otherwise the system mute is used.</string>
     <string name="button_off_text">Off: the microphone is muted by the system, and Meet keeps showing it on</string>
     <string name="button_open_settings">Open accessibility settings</string>
     <string name="channel_waiting">Mute still on in the meeting</string>
@@ -66,4 +66,8 @@
     <string name="notification_on_text">On: in a Teams call a swipe uses the Mute button of Teams\' own notification, so everyone sees the change, even with the phone locked. SwipeMute reads only the ongoing call notifications of Teams and Meet.</string>
     <string name="notification_off_text">Off: with the phone locked, Teams keeps showing you as unmuted, and lifting a mute made with its button waits until you unlock.</string>
     <string name="notification_grant">Allow notification access</string>
+    <string name="wake_title">Wake the screen for Meet</string>
+    <string name="wake_on_text">On: in a Meet call with the phone locked, a swipe turns the screen on for about a second, presses Meet\'s microphone button, and turns the screen off again. The phone stays locked, and everyone sees the change.</string>
+    <string name="wake_off_text">Off: with the phone locked, Meet keeps showing you as unmuted to the others, and lifting a mute made with its button waits until you unlock.</string>
+    <string name="wake_needs_button">Needs \"Press the meeting\'s mute button\" turned on.</string>
 </resources>

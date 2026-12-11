@@ -42,7 +42,7 @@ class MeetingButton(val description: String?, val click: () -> Boolean)
 
 /** Finds the meeting's mute control; separate from the action so the action runs on the JVM with a fake. */
 fun interface ButtonFinder {
-    /** Null when the control cannot be reached now: access off, screen off or locked for the button, or not shown. */
+    /** Null when the control cannot be reached now: access off, screen off for the button, or not shown. */
     fun find(app: MeetingApp): MeetingButton?
 }
 
@@ -54,8 +54,8 @@ fun ButtonFinder.orElse(other: ButtonFinder) = ButtonFinder { app ->
 
 /**
  * Mutes by pressing one meeting app's own mute control, so the meeting shows the mute to everyone: the action of its
- * call notification, which works locked, or its button, which needs the meeting on screen and the phone unlocked. Only
- * with a label it knows; otherwise the next action is used.
+ * call notification, which works with the screen off, or its button, which needs the meeting on screen (over the lock
+ * screen counts). Only with a label it knows; otherwise the next action is used.
  * One action per app, so a mute set in one meeting is never lifted by pressing another meeting's button.
  */
 class ButtonMuteAction(
