@@ -20,31 +20,31 @@ class NoticeTest {
 
     @Test
     fun waitingUnmutePromisesTheUnmuteOnlyWithTheServiceOn() {
-        assertEquals(Notice(WAITING, "button:meet"), Notice.pick("button:meet", serviceOn = true, liftFailed = null))
-        assertEquals(Notice(UNREACHABLE, "button:meet"), Notice.pick("button:meet", serviceOn = false, liftFailed = null))
+        assertEquals(Notice(WAITING, "button:meet"), Notice.pick("button:meet", reachable = true, liftFailed = null))
+        assertEquals(Notice(UNREACHABLE, "button:meet"), Notice.pick("button:meet", reachable = false, liftFailed = null))
     }
 
     @Test
     fun failedLiftOpensTheMeetingThatFailed() {
-        assertEquals(Notice(LIFT_FAILED, "button:teams"), Notice.pick(null, serviceOn = true, liftFailed = "button:teams"))
+        assertEquals(Notice(LIFT_FAILED, "button:teams"), Notice.pick(null, reachable = true, liftFailed = "button:teams"))
     }
 
     @Test
     fun aNewWaitComesBeforeAnOldFailure() {
-        assertEquals(Notice(WAITING, "button:meet"), Notice.pick("button:meet", serviceOn = true, liftFailed = "button:teams"))
+        assertEquals(Notice(WAITING, "button:meet"), Notice.pick("button:meet", reachable = true, liftFailed = "button:teams"))
     }
 
     @Test
     fun nothingToTell() {
-        assertNull(Notice.pick(null, serviceOn = true, liftFailed = null))
+        assertNull(Notice.pick(null, reachable = true, liftFailed = null))
     }
 
     @Test
     fun stopMidCallWithTheMeetingStillMutedIsTold() {
         // Phone test 2026-12-07 17:22:35: stopped from SwipeMute's screen, Meet's button out of reach.
-        assertEquals(Notice(STOPPED, "button:meet"), Notice.pick(null, serviceOn = true, liftFailed = null, stopped = "button:meet"))
+        assertEquals(Notice(STOPPED, "button:meet"), Notice.pick(null, reachable = true, liftFailed = null, stopped = "button:meet"))
         // The stop's release clears any wait; an older failure on another meeting is the lesser news.
-        assertEquals(Notice(STOPPED, "button:meet"), Notice.pick(null, serviceOn = true, liftFailed = "button:teams", stopped = "button:meet"))
+        assertEquals(Notice(STOPPED, "button:meet"), Notice.pick(null, reachable = true, liftFailed = "button:teams", stopped = "button:meet"))
     }
 
     @Test

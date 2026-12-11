@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class HighlightTest {
+    private val t = "10:00:00.000"
 
     private fun highlights(vararg lines: String) = Highlight.fromLog(lines.toList()).map { it.highlight }
 
@@ -52,7 +53,6 @@ class HighlightTest {
 
     @Test
     fun everyLineTheServiceWritesIsReadBack() {
-        val t = "10:00:00.000"
         val lines = listOf(
             LogLine.service(t, LogLine.Service.STARTED),
             LogLine.mode(t, 3),
@@ -169,7 +169,6 @@ class HighlightTest {
 
     @Test
     fun sourceRoundTripsThroughTheLogBuilders() {
-        val t = "10:00:00.000"
         for (source in Source.entries) {
             val entries = Highlight.fromLog(listOf(LogLine.mode(t, 3), LogLine.mic(t, MuteCoordinator.Outcome(MuteCoordinator.Result.MUTED), source)))
             assertEquals(source, entries.last().source)
@@ -178,7 +177,6 @@ class HighlightTest {
 
     @Test
     fun unmuteThatLeavesTheMeetingMutedReadsStillMuted() {
-        val t = "10:00:00.000"
         val outcome = MuteCoordinator.Outcome(MuteCoordinator.Result.UNMUTED, listOf("api"), setOf("button"))
         assertEquals("$t mic UNMUTED api pending=button tap", LogLine.mic(t, outcome, Source.TAP))
         val entries = Highlight.fromLog(listOf(LogLine.mode(t, 3), LogLine.mic(t, outcome, Source.TAP), LogLine.released(t, outcome)))
@@ -189,7 +187,6 @@ class HighlightTest {
 
     @Test
     fun waitingUnmuteDoneLaterIsShownWithTheButton() {
-        val t = "10:00:00.000"
         val waiting = MuteCoordinator.Outcome(MuteCoordinator.Result.UNAVAILABLE, pending = setOf(MEET))
         val later = MuteCoordinator.Outcome(MuteCoordinator.Result.UNMUTED, listOf(MEET))
         val entries = Highlight.fromLog(listOf(LogLine.mode(t, 3), LogLine.mic(t, waiting), LogLine.liftedLater(t, later)))
@@ -211,8 +208,49 @@ class HighlightTest {
 
     @Test
     fun muteSaysWhetherTheMeetingButtonDidIt() {
-        val t = "10:00:00.000"
         val lines = listOf(MEET, "api", "$MEET,api").map { LogLine.mic(t, MuteCoordinator.Outcome(MuteCoordinator.Result.MUTED, it.split(','))) }
         assertEquals(listOf(true, false, true), Highlight.fromLog(lines).map { it.viaButton })
+    }
+
+    @Test
+    fun theCommandLineCarriesThePhoneStateBeforeTheSource() {
+        val phone = PhoneState(screenOn = true, locked = true, callVolume = 13)
+        assertEquals("$t command UNMUTE screen=on locked=yes vol=13", LogLine.command(t, Command.UNMUTE, Source.SWIPE, phone))
+        val tap = LogLine.command(t, Command.TOGGLE, Source.TAP, phone)
+        assertEquals("$t command TOGGLE screen=on locked=yes vol=13 tap", tap)
+        assertEquals(Source.TAP, LogLine.sourceOf(tap.split(' ')))
+    }
+
+    @Test
+    fun theScreenAndAccessibilityLinesReadPlainly() {
+        assertEquals("$t screen off", LogLine.screen(t, LogLine.Screen.OFF))
+        assertEquals("$t screen unlocked", LogLine.screen(t, LogLine.Screen.UNLOCKED))
+        assertEquals("$t accessibility connected", LogLine.accessibility(t, connected = true))
+        assertEquals("$t accessibility disconnected", LogLine.accessibility(t, connected = false))
+    }
+
+    @Test
+    fun theNewLinesAddNoHighlight() {
+        assertEquals(
+            listOf(CALL_STARTED),
+            highlights(
+                LogLine.mode(t, 3),
+                LogLine.command(t, Command.MUTE, Source.SWIPE, PhoneState(false, true, 1)),
+                LogLine.feedback(t, Feedback.REFUSED, vibrated = true),
+                LogLine.notice(t, Notice.Kind.WAITING, vibrated = false),
+                LogLine.noticeCleared(t),
+                LogLine.screen(t, LogLine.Screen.OFF),
+                LogLine.screen(t, LogLine.Screen.UNLOCKED),
+                LogLine.accessibility(t, connected = false),
+                LogLine.accessibility(t, connected = true),
+                LogLine.phoneKey(t, Gesture.UP, "delay=42ms dev=3:gpio-keys src=0x101 flags=0x8 repeat=0"),
+            ),
+        )
+    }
+
+    @Test
+    fun theNoticeLineSaysWhetherItVibrated() {
+        assertEquals("$t notice WAITING vibrated=true", LogLine.notice(t, Notice.Kind.WAITING, vibrated = true))
+        assertEquals("$t notice cleared", LogLine.noticeCleared(t))
     }
 }

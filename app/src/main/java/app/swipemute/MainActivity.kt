@@ -1,7 +1,9 @@
 package app.swipemute
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Intent
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import android.provider.Settings
 import android.os.Bundle
@@ -39,6 +41,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -80,8 +83,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // The overlay permission is granted in the system settings: read it again on the way back.
+        // The overlay permission and notification access are granted in the system settings: read it again on the way back.
         BubbleSettings.refresh(this)
+        CallNotificationListener.refresh(this)
     }
 
     @Composable
@@ -117,6 +121,7 @@ class MainActivity : ComponentActivity() {
             }
             item { BubbleCard() }
             item { ButtonCard() }
+            item { NotificationCard() }
             item { HowCard() }
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -127,6 +132,9 @@ class MainActivity : ComponentActivity() {
                         style = MaterialTheme.typography.titleSmall,
                     )
                     FilterChip(showAll, { showAll = !showAll }, { Text(stringResource(R.string.activity_all)) })
+                    IconButton(::exportLog) {
+                        Icon(painterResource(R.drawable.ic_share), stringResource(R.string.export_log))
+                    }
                 }
             }
             if (showAll) {
@@ -138,6 +146,24 @@ class MainActivity : ComponentActivity() {
                     Text(stringResource(R.string.activity_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 items(highlights) { HighlightRow(it) }
+            }
+        }
+    }
+
+    /** The whole log as one text file, through the share sheet: mail, Drive, Quick Share or Files, as the user picks. */
+    private fun exportLog() {
+        EventLog.export(this) { result ->
+            result.exceptionOrNull()?.let { EventLog.append(this, LogLine.exportFailed(AudioEvent.now(), it.javaClass.simpleName)) }
+            runOnUiThread {
+                val file = result.getOrNull()
+                val problem = if (result.isFailure) R.string.export_failed else R.string.export_empty
+                if (file == null) return@runOnUiThread Toast.makeText(this, problem, Toast.LENGTH_SHORT).show()
+                val uri = FileProvider.getUriForFile(this, "$packageName.export", file)
+                // The clip carries the read grant to the share sheet too, which previews the file.
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    .apply { clipData = ClipData.newRawUri(null, uri) }
+                startActivity(Intent.createChooser(send, getString(R.string.export_log)))
             }
         }
     }
@@ -249,6 +275,16 @@ class MainActivity : ComponentActivity() {
         // Android lets only the user turn an accessibility service on or off, so the switch opens the settings.
         SwitchCard(R.string.button_title, if (on) R.string.button_on_text else R.string.button_off_text, on, { openSettings() }) {
             TextButton(onClick = openSettings) { Text(stringResource(R.string.button_open_settings)) }
+        }
+    }
+
+    @Composable
+    private fun NotificationCard() {
+        val on = CallNotificationListener.granted.collectAsState().value
+        val openSettings = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        // As with accessibility, only the user grants notification access, so the switch opens the settings.
+        SwitchCard(R.string.notification_title, if (on) R.string.notification_on_text else R.string.notification_off_text, on, { openSettings() }) {
+            if (!on) TextButton(onClick = openSettings) { Text(stringResource(R.string.notification_grant)) }
         }
     }
 

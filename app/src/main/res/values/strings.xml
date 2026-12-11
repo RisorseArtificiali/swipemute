@@ -22,6 +22,9 @@
     <string name="how_note">Only during Meet, Teams and other internet calls. The mute is lifted when the call ends.</string>
     <string name="activity_title">Recent activity</string>
     <string name="activity_all">Show all events</string>
+    <string name="export_log">Export the event log</string>
+    <string name="export_empty">No events logged yet</string>
+    <string name="export_failed">Could not export the event log</string>
     <string name="activity_empty">Nothing yet</string>
 
     <string name="highlight_call_started">Call started</string>
@@ -58,4 +61,9 @@
     <string name="lift_failed_text">The meeting came back on screen, but its button did not unmute. Unmute it in the meeting.</string>
     <string name="unreachable_text">The meeting was muted with its own button, which SwipeMute cannot reach now: the accessibility service is off. Unmute it in the meeting.</string>
     <string name="stopped_text">SwipeMute stopped listening while the meeting was muted with its own button, out of reach. Unmute it in the meeting.</string>
+    <string name="notification_access_label">SwipeMute: Teams call mute</string>
+    <string name="notification_title">Mute Teams from its call notification</string>
+    <string name="notification_on_text">On: in a Teams call a swipe uses the Mute button of Teams\' own notification, so everyone sees the change, even with the phone locked. SwipeMute reads only the ongoing call notifications of Teams and Meet.</string>
+    <string name="notification_off_text">Off: with the phone locked, Teams keeps showing you as unmuted, and lifting a mute made with its button waits until you unlock.</string>
+    <string name="notification_grant">Allow notification access</string>
 </resources>

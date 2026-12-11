@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -28,6 +29,7 @@ class MeetButtonService : AccessibilityService() {
 
     // Turning the service on or off brings a claimed button in or out of reach: the shown state may change.
     override fun onServiceConnected() {
+        log(LogLine.accessibility(AudioEvent.now(), connected = true))
         _instance.value = this
         filterKeys(onVolumeKey != null)
         handler.post(notify)
@@ -56,8 +58,25 @@ class MeetButtonService : AccessibilityService() {
             KeyEvent.KEYCODE_VOLUME_DOWN -> Gesture.DOWN
             else -> null
         }
-        if (direction != null && event.action == KeyEvent.ACTION_DOWN) onVolumeKey?.invoke(SystemClock.elapsedRealtime(), direction)
+        if (direction != null && event.action == KeyEvent.ACTION_DOWN) onVolumeKey?.invoke(SystemClock.elapsedRealtime(), direction, describe(event))
         return false
+    }
+
+    // A virtual or external key looks different from the phone's own buttons: the log can tell them apart. Never the
+    // device's name, which may hold its owner's, because users share this log.
+    private fun describe(event: KeyEvent) = "dev=${event.deviceId} external=${event.device?.isExternal} virtual=${event.device?.isVirtual} " +
+        "src=0x${Integer.toHexString(event.source)} flags=0x${Integer.toHexString(event.flags)} repeat=${event.repeatCount}"
+
+    // Android drops the connection here, before onDestroy; a killed process logs no disconnect at all.
+    override fun onUnbind(intent: Intent?): Boolean {
+        log(LogLine.accessibility(AudioEvent.now(), connected = false))
+        return super.onUnbind(intent)
+    }
+
+    private fun log(line: String) = onLog?.invoke(line) ?: run {
+        // Bound at process start, before any screen: an empty memory list would make the later load skip the file.
+        EventLog.load(this)
+        EventLog.append(this, line)
     }
 
     override fun onDestroy() {
@@ -86,15 +105,17 @@ class MeetButtonService : AccessibilityService() {
         /** The connected service, null while the user has it off. */
         val instance: StateFlow<MeetButtonService?> = _instance
 
-        /** Called on the main thread when a meeting app's screen changed, so its button state may have too. */
+        /** Called on the main thread when a meeting's screen or call notification changed, so its mute state may have too. Shared by this service and [CallNotificationListener]. */
         var onChange: (() -> Unit)? = null
 
+        /** Set while listening runs, so this service's lines join the listener's queue and keep its order. */
+        var onLog: ((String) -> Unit)? = null
+
         /**
-         * Called on the main thread with the monotonic time and the direction of each volume key press, repeats
-         * included. The keys
-         * are filtered only while this is set. Main thread only.
+         * Called on the main thread with the monotonic time, the direction and a description of the device of each
+         * volume key press, repeats included. The keys are filtered only while this is set. Main thread only.
          */
-        var onVolumeKey: ((Long, Gesture) -> Unit)? = null
+        var onVolumeKey: ((Long, Gesture, String) -> Unit)? = null
             set(value) {
                 field = value
                 _instance.value?.filterKeys(value != null)

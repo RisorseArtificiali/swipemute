@@ -72,7 +72,7 @@ class ListenerService : Service() {
             val time = AudioEvent.format(event.timeMillis)
             recognizer.onEvent(event)?.let { gesture ->
                 when (recognizer.judge(event.elapsedMillis, gesture) { audio.communicationDevice?.type }) {
-                    Verdict.PHONE_KEY -> log(LogLine.phoneKey(time, gesture))
+                    Verdict.PHONE_KEY -> log(LogLine.phoneKey(time, gesture, recognizer.phoneKeyDetail(event.elapsedMillis)))
                     Verdict.NOT_EARBUDS -> log(LogLine.notEarbuds(time, gesture))
                     Verdict.SWIPE -> {
                         log(LogLine.gesture(time, gesture))
@@ -81,6 +81,19 @@ class ListenerService : Service() {
                 }
             }
             if (recognizer.endsCall(event)) session.post { release() }
+        }
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val state = when (intent.action) {
+                Intent.ACTION_SCREEN_OFF -> LogLine.Screen.OFF
+                Intent.ACTION_SCREEN_ON -> LogLine.Screen.ON
+                Intent.ACTION_USER_PRESENT -> LogLine.Screen.UNLOCKED
+                else -> return
+            }
+            // Outside a call the screen changes all day and explains nothing.
+            if (_inCall.value) log(LogLine.screen(AudioEvent.now(), state))
         }
     }
 
@@ -128,9 +141,17 @@ class ListenerService : Service() {
         ContextCompat.registerReceiver(
             this, muteReceiver, IntentFilter(AudioManager.ACTION_MICROPHONE_MUTE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        val screen = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        // Exported: SystemUI, not the system, sends USER_PRESENT. All three are protected broadcasts no app can fake.
+        ContextCompat.registerReceiver(this, screenReceiver, screen, ContextCompat.RECEIVER_EXPORTED)
         audio.addOnModeChangedListener(mainExecutor, modeListener)
         // The meeting's button changes without any system broadcast, for example when the user taps it.
         MeetButtonService.onChange = session::meetingScreenChanged
+        MeetButtonService.onLog = ::log
         // The listener reports changes only: a service restarted mid-call must still know it is in a call.
         recognizer.seedMode(audio.mode)
         _inCall.value = LogLine.isCall(audio.mode)
@@ -174,8 +195,10 @@ class ListenerService : Service() {
             session.close()
             unregisterReceiver(receiver)
             unregisterReceiver(muteReceiver)
+            unregisterReceiver(screenReceiver)
             audio.removeOnModeChangedListener(modeListener)
             MeetButtonService.onChange = null
+            MeetButtonService.onLog = null
             MeetButtonService.onVolumeKey = null
             scope.cancel()
             bubble?.hide()

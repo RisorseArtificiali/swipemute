@@ -28,7 +28,7 @@ class GestureRecognizer(
     includePhoneCalls: Boolean = false,
 ) {
     private class Step(val previous: Int, val value: Int, val elapsedMillis: Long)
-    private class Key(val direction: Gesture, val elapsedMillis: Long)
+    private class Key(val direction: Gesture, val elapsedMillis: Long, val detail: String)
 
     private val callModes = if (includePhoneCalls) setOf(MODE_IN_COMMUNICATION, MODE_IN_CALL) else setOf(MODE_IN_COMMUNICATION)
     private var mode: Int? = null
@@ -42,10 +42,14 @@ class GestureRecognizer(
     /**
      * A volume key pressed on the phone, as the accessibility service sees it before Android changes the volume:
      * [direction] is the gesture the same change would read as. Each repeat of a held key counts as a press.
+     * [detail] describes the key's device, for the log line of a change it explains.
      */
-    fun onVolumeKey(elapsedMillis: Long, direction: Gesture) {
-        volumeKey = Key(direction, elapsedMillis)
+    fun onVolumeKey(elapsedMillis: Long, direction: Gesture, detail: String) {
+        volumeKey = Key(direction, elapsedMillis, detail)
     }
+
+    /** For the log: how long before [elapsedMillis] the last phone key came, and from which device. */
+    fun phoneKeyDetail(elapsedMillis: Long) = volumeKey?.let { "delay=${elapsedMillis - it.elapsedMillis}ms ${it.detail}" }
 
     /**
      * True when [gesture] at [elapsedMillis] is a phone volume key: Android reports the key and an earbud swipe

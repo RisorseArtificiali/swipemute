@@ -37,18 +37,25 @@ object MeetingApps {
     fun load(context: Context) = parse(context.resources.openRawResource(R.raw.meeting_apps).bufferedReader().use { it.readText() })
 }
 
-/** The button as found on screen right now: its label then, and how to press it. */
-class MeetingButton(val description: String?, val click: () -> Unit)
+/** The meeting's mute control as found right now: its label then, and how to press it, true when the press went out. */
+class MeetingButton(val description: String?, val click: () -> Boolean)
 
-/** Finds the button on screen; separate from the action so the action runs on the JVM with a fake. */
+/** Finds the meeting's mute control; separate from the action so the action runs on the JVM with a fake. */
 fun interface ButtonFinder {
-    /** Null when the button cannot be reached now: service off, screen off, phone locked, or not on screen. */
+    /** Null when the control cannot be reached now: access off, screen off or locked for the button, or not shown. */
     fun find(app: MeetingApp): MeetingButton?
 }
 
+/** This finder's control, else [other]'s; a press this one cannot deliver goes to [other]'s control instead. */
+fun ButtonFinder.orElse(other: ButtonFinder) = ButtonFinder { app ->
+    val button = find(app) ?: return@ButtonFinder other.find(app)
+    MeetingButton(button.description) { button.click() || other.find(app)?.click() == true }
+}
+
 /**
- * Mutes by pressing one meeting app's own button, so the meeting shows the mute to everyone. Works only
- * with that meeting on screen, the phone unlocked and a label it knows; otherwise the next action is used.
+ * Mutes by pressing one meeting app's own mute control, so the meeting shows the mute to everyone: the action of its
+ * call notification, which works locked, or its button, which needs the meeting on screen and the phone unlocked. Only
+ * with a label it knows; otherwise the next action is used.
  * One action per app, so a mute set in one meeting is never lifted by pressing another meeting's button.
  */
 class ButtonMuteAction(

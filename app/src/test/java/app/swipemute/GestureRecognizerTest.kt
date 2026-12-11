@@ -239,7 +239,7 @@ class GestureRecognizerTest {
     fun volumeKeyJustBeforeTheBurstMarksItAsThePhoneKey() {
         inCall()
         // Recorded 2026-12-07 17:31:36: one press of the phone's volume up, the same three broadcasts as a swipe.
-        recognizer.onVolumeKey(10_000, UP)
+        recognizer.onVolumeKey(10_000, UP, "")
         assertEquals(listOf(UP), feed(volume(10_040, 8, 15, 16), volume(10_042, 6, 13, 14), volume(10_043, 0, 13, 14)))
         assertTrue(recognizer.fromPhoneKey(10_042, UP))
     }
@@ -253,30 +253,30 @@ class GestureRecognizerTest {
 
     @Test
     fun swipeWellAfterAKeyIsASwipe() {
-        recognizer.onVolumeKey(10_000, DOWN)
+        recognizer.onVolumeKey(10_000, DOWN, "")
         assertTrue(recognizer.fromPhoneKey(10_500, DOWN))
         assertFalse(recognizer.fromPhoneKey(10_501, DOWN))
     }
 
     @Test
     fun keyAfterTheBurstDoesNotReachBack() {
-        recognizer.onVolumeKey(10_100, UP)
+        recognizer.onVolumeKey(10_100, UP, "")
         assertFalse(recognizer.fromPhoneKey(10_000, UP))
     }
 
     @Test
     fun swipeAgainstTheKeyIsASwipe() {
         // Volume up held at the top changes nothing; a swipe down right after it is the user's.
-        recognizer.onVolumeKey(10_000, UP)
+        recognizer.onVolumeKey(10_000, UP, "")
         assertFalse(recognizer.fromPhoneKey(10_100, DOWN))
     }
 
     @Test
     fun heldKeyKeepsEveryRepeatMarked() {
         // Synthetic spacing: each repeat renews the window, so a burst long after the first press still counts.
-        recognizer.onVolumeKey(10_000, UP)
-        recognizer.onVolumeKey(10_400, UP)
-        recognizer.onVolumeKey(10_800, UP)
+        recognizer.onVolumeKey(10_000, UP, "")
+        recognizer.onVolumeKey(10_400, UP, "")
+        recognizer.onVolumeKey(10_800, UP, "")
         assertTrue(recognizer.fromPhoneKey(11_200, UP))
     }
 
@@ -296,7 +296,17 @@ class GestureRecognizerTest {
 
     @Test
     fun aPhoneKeyIsJudgedWithoutReadingTheRoute() {
-        recognizer.onVolumeKey(10_000, UP)
+        recognizer.onVolumeKey(10_000, UP, "")
         assertEquals(Verdict.PHONE_KEY, recognizer.judge(10_042, UP) { error("route read for a phone key") })
+    }
+    @Test
+    fun theLogTellsHowLongBeforeTheChangeThePhoneKeyCameAndFromWhere() {
+        recognizer.onVolumeKey(10_000, UP, "dev=3:gpio-keys")
+        assertEquals("delay=42ms dev=3:gpio-keys", recognizer.phoneKeyDetail(10_042))
+    }
+
+    @Test
+    fun noPhoneKeyGivesNoDetail() {
+        assertEquals(null, recognizer.phoneKeyDetail(10_000))
     }
 }

@@ -56,7 +56,7 @@ class MuteCoordinator(private val actions: List<MuteAction>, private val store: 
 
     /**
      * Claimed actions the user asked to unmute while out of reach: lifted as soon as they read again, which for
-     * the meeting's button means the meeting is back on screen and the user is looking at it. A mute command
+     * the meeting's own mute means its call notification shows the control again, or the meeting is back on screen. A mute command
      * and the release forget them. Lost with the process: the mute then stays until the user lifts it.
      */
     var waiting: Set<String> = emptySet()

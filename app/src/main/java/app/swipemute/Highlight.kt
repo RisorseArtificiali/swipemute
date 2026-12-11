@@ -4,7 +4,7 @@ import android.media.AudioManager
 import app.swipemute.MuteCoordinator.Outcome
 import app.swipemute.MuteCoordinator.Result
 
-/** The lines ListenerService writes to the event log, in one place so the screen can read them back. */
+/** The event log's lines, in one place so the screen can read them back. */
 object LogLine {
     private const val MODE = "mode"
     private const val MIC = "mic"
@@ -20,10 +20,24 @@ object LogLine {
     fun mode(time: String, mode: Int) = "$time $MODE $mode"
     fun gesture(time: String, gesture: Gesture) = "$time gesture $gesture"
     /** A volume change from the phone's own key, which reads like a swipe and is not acted on. */
-    fun phoneKey(time: String, gesture: Gesture) = gesture(time, gesture) + " ignored phone key"
+    fun phoneKey(time: String, gesture: Gesture, key: String? = null) = gesture(time, gesture) + " ignored phone key" + key?.let { " $it" }.orEmpty()
     /** A volume change while the call's audio is not on earbuds: no swipe can have made it. */
     fun notEarbuds(time: String, gesture: Gesture) = gesture(time, gesture) + " ignored, call audio not on earbuds"
-    fun command(time: String, command: Command, source: Source) = "$time command $command" + suffix(source)
+    /** [phone] goes before the source word, which readers expect last. */
+    fun command(time: String, command: Command, source: Source, phone: PhoneState? = null) =
+        "$time command $command" + phone?.let { " $it" }.orEmpty() + suffix(source)
+    /** The vibration a swipe's outcome gets, so the log tells what the user felt. */
+    fun feedback(time: String, feedback: Feedback, vibrated: Boolean) = "$time feedback $feedback vibrated=$vibrated"
+    /** A notice posted or cleared, and whether the app vibrated for it. */
+    fun notice(time: String, kind: Notice.Kind, vibrated: Boolean) = "$time notice $kind vibrated=$vibrated"
+    fun noticeCleared(time: String) = "$time notice cleared"
+
+    enum class Screen(val word: String) { OFF("off"), ON("on"), UNLOCKED("unlocked") }
+
+    /** The screen turning off, on, or unlocked during a call: when the meeting's button left or came back in reach. */
+    fun screen(time: String, state: Screen) = "$time screen ${state.word}"
+    /** The accessibility service bound or dropped by Android, which takes the meeting's button out of reach. */
+    fun accessibility(time: String, connected: Boolean) = "$time accessibility ${if (connected) "connected" else "disconnected"}"
     fun mic(time: String, outcome: Outcome, source: Source = Source.SWIPE) = "$time $MIC ${outcome.result}" + details(outcome) + suffix(source)
     fun micChanged(time: String, muted: Boolean) = "$time $MIC changed muted=$muted"
     fun released(time: String, outcome: Outcome) = lift(time, RELEASED, outcome)
@@ -33,6 +47,7 @@ object LogLine {
     fun claimsNotSaved(time: String) = "$time claims not saved"
     fun bubbleRefused(time: String, reason: String) = "$time bubble $REFUSED $reason"
     fun muteError(time: String, error: String) = "$time mute error $error"
+    fun exportFailed(time: String, error: String) = "$time export failed $error"
     /** How many times the meeting's window was searched during the call that just ended. */
     fun buttonSearches(time: String, count: Int) = "$time button searches $count"
 

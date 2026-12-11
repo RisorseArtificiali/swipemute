@@ -35,8 +35,8 @@ class MeetingButtonTest {
         val teamsButton = FakeButton(muted = true)
         val labels = mapOf(true to "Unmute", false to "Mute")
         val finder = ButtonFinder { app ->
-            if (app == meet) MeetingButton(meetButton.label(), meetButton::click)
-            else MeetingButton(labels.getValue(teamsButton.muted), teamsButton::click)
+            if (app == meet) MeetingButton(meetButton.label()) { meetButton.click(); true }
+            else MeetingButton(labels.getValue(teamsButton.muted)) { teamsButton.click(); true }
         }
         val (meetAction, teamsAction) = ButtonMuteAction.forApps(listOf(meet, teams), finder, waitMillis = 0)
         assertEquals("button:com.google.android.apps.tachyon", meetAction.id)
@@ -83,7 +83,7 @@ class MeetingButtonTest {
     }
 
     private class FakeFinder(var button: FakeButton?) : ButtonFinder {
-        override fun find(app: MeetingApp) = button?.let { b -> MeetingButton(b.label(), b::click) }
+        override fun find(app: MeetingApp) = button?.let { b -> MeetingButton(b.label()) { b.click(); true } }
     }
 
     private val button = FakeButton()

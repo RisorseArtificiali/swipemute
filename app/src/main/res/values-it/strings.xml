@@ -21,6 +21,9 @@
     <string name="how_note">Solo nelle chiamate via internet, come Meet e Teams. Il muto si toglie quando la chiamata finisce.</string>
     <string name="activity_title">Attività recenti</string>
     <string name="activity_all">Mostra tutti gli eventi</string>
+    <string name="export_log">Esporta il registro degli eventi</string>
+    <string name="export_empty">Nessun evento registrato</string>
+    <string name="export_failed">Esportazione del registro non riuscita</string>
     <string name="activity_empty">Ancora niente</string>
 
     <string name="highlight_call_started">Chiamata iniziata</string>
@@ -57,4 +60,9 @@
     <string name="lift_failed_text">La riunione è tornata a schermo, ma il suo pulsante non ha riattivato il microfono. Riattivalo nella riunione.</string>
     <string name="unreachable_text">La riunione è stata messa in muto con il suo pulsante, che SwipeMute ora non raggiunge: il servizio di accessibilità è spento. Riattiva il microfono nella riunione.</string>
     <string name="stopped_text">SwipeMute ha smesso di ascoltare mentre la riunione era in muto con il suo pulsante, fuori portata. Riattiva il microfono nella riunione.</string>
+    <string name="notification_access_label">SwipeMute: muto delle chiamate Teams</string>
+    <string name="notification_title">Silenzia Teams dalla sua notifica di chiamata</string>
+    <string name="notification_on_text">Acceso: in una chiamata Teams lo swipe usa il pulsante Mute della notifica di Teams, così tutti vedono il cambio, anche a telefono bloccato. SwipeMute legge solo le notifiche di chiamata in corso di Teams e Meet.</string>
+    <string name="notification_off_text">Spento: a telefono bloccato Teams continua a mostrarti attivo, e togliere un muto messo con il suo pulsante aspetta finché non sblocchi.</string>
+    <string name="notification_grant">Consenti l\'accesso alle notifiche</string>
 </resources>

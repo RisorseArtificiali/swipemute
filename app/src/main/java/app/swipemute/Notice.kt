@@ -21,8 +21,8 @@ data class Notice(val kind: Kind, val actionId: String) {
          * A waiting unmute comes first; [stopped] is the mute out of reach when listening stopped mid-call. Null when
          * there is nothing to tell.
          */
-        fun pick(waiting: String?, serviceOn: Boolean, liftFailed: String?, stopped: String? = null) = when {
-            waiting != null -> Notice(if (serviceOn) Kind.WAITING else Kind.UNREACHABLE, waiting)
+        fun pick(waiting: String?, reachable: Boolean, liftFailed: String?, stopped: String? = null) = when {
+            waiting != null -> Notice(if (reachable) Kind.WAITING else Kind.UNREACHABLE, waiting)
             stopped != null -> Notice(Kind.STOPPED, stopped)
             liftFailed != null -> Notice(Kind.LIFT_FAILED, liftFailed)
             else -> null

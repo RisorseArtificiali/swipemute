@@ -2,12 +2,14 @@ package app.swipemute
 
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -88,8 +90,10 @@ class MuteSession(
         close()
         post {
             // Notices of a session that is gone, the listening one included in case a late task posted it again.
+            val cleared = noticeShown?.takeIf { it.kind != Notice.Kind.STOPPED }
+            if (cleared != null) EventLog.append(context, LogLine.noticeCleared(AudioEvent.now()))
             guarded(last).run()
-            if (noticeShown?.kind != Notice.Kind.STOPPED) notifications.cancel(NOTICE_ID)
+            if (cleared != null || noticeShown == null) notifications.cancel(NOTICE_ID)
             notifications.cancel(STATE_ID)
         }
     }
@@ -108,11 +112,17 @@ class MuteSession(
 
     private inner class Ops : MuteOps {
         // Lazy because the prefs need the base context; first touched on this thread, not on a swipe.
-        // The meeting's own button first, so everyone sees the mute; the system mute when the button is out of reach.
-        private val finder by lazy { AccessibilityButtonFinder(context) }
-        private val buttons by lazy { ButtonMuteAction.forApps(MeetingApps.load(context), finder) }
+        // The meeting's own mute first, so everyone sees it; the system mute when it is out of reach. Of the two ways
+        // to it, the call notification's action works with the phone locked, the button on screen only unlocked.
+        private val screen by lazy { AccessibilityButtonFinder(context) }
+        private val buttons by lazy {
+            val notification = NotificationButtonFinder { EventLog.append(context, LogLine.muteError(AudioEvent.now(), it)) }
+            ButtonMuteAction.forApps(MeetingApps.load(context), notification.orElse(screen))
+        }
         private val audio by lazy { context.getSystemService(AudioManager::class.java) }
         private val vibrator by lazy { context.getSystemService(Vibrator::class.java) }
+        private val power by lazy { context.getSystemService(PowerManager::class.java) }
+        private val keyguard by lazy { context.getSystemService(KeyguardManager::class.java) }
         private val mute by lazy {
             MuteCoordinator(buttons + ApiMuteAction(audio), PrefsClaimStore(context))
         }
@@ -124,15 +134,31 @@ class MuteSession(
         private var stopped: String? = null
 
         override fun command(command: Command, time: String, source: Source) {
-            EventLog.append(context, LogLine.command(time, command, source))
-            EventLog.append(context, LogLine.mic(time, mute.onCommand(command), source))
+            EventLog.append(context, LogLine.command(time, command, source, phoneState()))
+            val outcome = mute.onCommand(command)
+            EventLog.append(context, LogLine.mic(time, outcome, source))
             liftFailed = null
-            showMuteState()
-            showNotice()
+            val muted = mute.isMuted()
+            show(muted)
+            // A swipe is made without looking: every outcome vibrates, so the notice need not. The vibration follows
+            // the user's settings for the notice channel and Do Not Disturb, as the notice's own would.
+            val swipe = source == Source.SWIPE
+            if (swipe) {
+                val feedback = Feedback.of(outcome, muted)
+                val vibrates = vibratesForCall(audio.mode)
+                if (vibrates) buzz(VibrationEffect.createWaveform(feedback.pattern, -1))
+                EventLog.append(context, LogLine.feedback(time, feedback, vibrates))
+            }
+            showNotice(vibrate = !swipe)
         }
 
+        @Suppress("DEPRECATION")
+        private fun buzz(effect: VibrationEffect) = vibrator.vibrate(effect, NOTIFICATION_VIBRATION)
+
+        private fun phoneState() = PhoneState(power.isInteractive, keyguard.isKeyguardLocked, audio.getStreamVolume(AudioManager.STREAM_VOICE_CALL))
+
         override fun countSearches() {
-            finder.takeSearches().takeIf { it > 0 }?.let { EventLog.append(context, LogLine.buttonSearches(AudioEvent.now(), it)) }
+            screen.takeSearches().takeIf { it > 0 }?.let { EventLog.append(context, LogLine.buttonSearches(AudioEvent.now(), it)) }
         }
 
         override fun release(refresh: Boolean, callOver: Boolean) {
@@ -153,7 +179,7 @@ class MuteSession(
                 liftFailed = lifted.acted.firstOrNull()
                 liftFailedAt = SystemClock.elapsedRealtime()
                 // A late label also reads as a failure: look again after a while before alarming the user.
-                thread.schedule(guarded(::showNotice), FAILED_GRACE_MILLIS, TimeUnit.MILLISECONDS)
+                thread.schedule(guarded { showNotice() }, FAILED_GRACE_MILLIS, TimeUnit.MILLISECONDS)
             }
             // The failed mute is gone once the app no longer holds it: lifted by hand in the meeting, or read open late.
             if (liftFailed?.let(mute::holds) == false) liftFailed = null
@@ -172,15 +198,21 @@ class MuteSession(
             notifications.notify(STATE_ID, stateNotification(muted))
         }
 
+        // Either way to the meeting's own mute can lift it once the meeting shows it again.
+        private fun reachable() = MeetButtonService.instance.value != null || CallNotificationListener.instance.value != null
+
         /** Tells the user a mute in the meeting is still on: while an unmute waits for the meeting, or after it failed. */
-        private fun showNotice() {
+        private fun showNotice(vibrate: Boolean = true) {
             // A closing session tells only what outlives it; the stop clears the rest.
             if (closing && stopped == null) return
             val failed = liftFailed?.takeIf { SystemClock.elapsedRealtime() - liftFailedAt >= FAILED_GRACE_MILLIS }
-            val notice = Notice.pick(mute.waiting.firstOrNull(), MeetButtonService.instance.value != null, failed, stopped)
+            val notice = Notice.pick(mute.waiting.firstOrNull(), reachable(), failed, stopped)
             if (notice == noticeShown) return
             noticeShown = notice
-            if (notice == null) return notifications.cancel(NOTICE_ID)
+            if (notice == null) {
+                EventLog.append(context, LogLine.noticeCleared(AudioEvent.now()))
+                return notifications.cancel(NOTICE_ID)
+            }
             val (kind, actionId) = notice
             // Read before the post, which Android checks against the mode it reads afterwards.
             val mode = audio.mode
@@ -201,7 +233,9 @@ class MuteSession(
                     .setContentIntent(openMeeting(actionId))
                     .build(),
             )
-            if (vibratesForCall(mode)) @Suppress("DEPRECATION") vibrator.vibrate(VIBRATION, NOTIFICATION_VIBRATION)
+            val vibrates = vibrate && vibratesForCall(mode)
+            if (vibrates) buzz(VIBRATION)
+            EventLog.append(context, LogLine.notice(AudioEvent.now(), kind, vibrates))
         }
 
         /** In a call Android drops the notice's own vibration: the app vibrates where the notice would have. */
