@@ -31,9 +31,16 @@ object EventLog {
     // Right after a rotation the current file is short: the rotated one holds the rest.
     private fun parts(log: File) = listOf(rotated(log), log).filter { it.length() > 0 }
 
-    /** Fills the in-memory list from the file after the process restarts. */
+    private var loaded = false
+
+    /**
+     * Fills the in-memory list from the file after the process restarts. [append] calls it too: a process started
+     * by a broadcast may write before any screen or service has loaded, and must not hide the older lines.
+     */
+    @Synchronized
     fun load(context: Context) {
-        if (_lines.value.isNotEmpty()) return
+        if (loaded) return
+        loaded = true
         _lines.value = parts(file(context)).flatMap { it.readLines() }.takeLast(KEEP)
     }
 
@@ -63,6 +70,7 @@ object EventLog {
     // The listening service and the mute thread both append: the memory list and the file keep one order.
     @Synchronized
     fun append(context: Context, line: String) {
+        load(context)
         _lines.update { (it + line).takeLast(KEEP) }
         val f = file(context)
         writer.execute {

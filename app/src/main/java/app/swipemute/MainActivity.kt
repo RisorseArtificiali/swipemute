@@ -101,8 +101,10 @@ class MainActivity : ComponentActivity() {
             ActivityResultContracts.RequestMultiplePermissions()
         ) { granted ->
             // The connectedDevice service type needs the Bluetooth permission; notifications are optional.
-            if (granted[Manifest.permission.BLUETOOTH_CONNECT] == true) startForegroundService(service)
-            else Toast.makeText(this, R.string.permission_needed, Toast.LENGTH_LONG).show()
+            if (granted[Manifest.permission.BLUETOOTH_CONNECT] == true) {
+                ListeningChoice.set(this, true)
+                startForegroundService(service)
+            } else Toast.makeText(this, R.string.permission_needed, Toast.LENGTH_LONG).show()
         }
 
         LazyColumn(
@@ -116,7 +118,10 @@ class MainActivity : ComponentActivity() {
                 SwitchCard(R.string.listen_title, if (running) R.string.listen_on else R.string.listen_off, running, { on ->
                     if (on) askPermissions.launch(
                         arrayOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.POST_NOTIFICATIONS)
-                    ) else stopService(service)
+                    ) else {
+                        ListeningChoice.set(this@MainActivity, false)
+                        stopService(service)
+                    }
                 })
             }
             item { BubbleCard() }
