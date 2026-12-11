@@ -222,6 +222,8 @@ class MuteSession(
 
         /** Tells the user a mute in the meeting is still on: while an unmute waits for the meeting, or after it failed. */
         private fun showNotice(vibrate: Boolean = true) {
+            // Runs after every change of the waiting unmute or the failed lift, so the flag follows both.
+            MeetButtonService.hurry = mute.waiting.isNotEmpty() || liftFailed != null
             // A closing session tells only what outlives it; the stop clears the rest.
             if (closing && stopped == null) return
             val failed = liftFailed?.takeIf { SystemClock.elapsedRealtime() - liftFailedAt >= FAILED_GRACE_MILLIS }

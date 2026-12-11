@@ -24,13 +24,17 @@ import kotlinx.coroutines.flow.StateFlow
 class MeetButtonService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private val notify = Runnable { onChange?.invoke() }
+    private val notify = Runnable {
+        noticeAt = null
+        onChange?.invoke()
+    }
 
     // Turning the service on or off brings a claimed button in or out of reach: the shown state may change.
     override fun onServiceConnected() {
         log(LogLine.accessibility(AudioEvent.now(), connected = true))
         _instance.value = this
         filterKeys(onVolumeKey != null)
+        noticeAt = SystemClock.uptimeMillis()
         handler.post(notify)
     }
 
@@ -43,11 +47,23 @@ class MeetButtonService : AccessibilityService() {
         serviceInfo = info
     }
 
-    // Meet and Teams send many events while a meeting runs: at most one notice per interval. Not a debounce,
-    // because a video meeting changes its screen without pause and would postpone the notice forever.
+    // When the posted notice runs, in uptime; null while none is posted. Main thread only.
+    private var noticeAt: Long? = null
+
+    // Meet and Teams send many events while a meeting runs. A notice waits at most its event's delay and is never
+    // postponed, not a debounce, because a video meeting changes its screen without pause and would put it off
+    // forever; an event with a shorter delay brings a pending notice forward. Each notice searches the windows, and
+    // content changes, which a video call sends without pause, were most of the searches: they wait longer, unless
+    // an unmute or the check of a failed one waits for the meeting's button.
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         event.packageName?.toString()?.let(seenInCall::add)
-        if (!handler.hasCallbacks(notify)) handler.postDelayed(notify, INTERVAL_MILLIS)
+        val slow = event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && !hurry
+        val delay = if (slow) CONTENT_MILLIS else WINDOW_MILLIS
+        val now = SystemClock.uptimeMillis()
+        val at = noticeDue(noticeAt, now, delay) ?: return
+        handler.removeCallbacks(notify)
+        noticeAt = at
+        handler.postAtTime(notify, at)
     }
 
     override fun onInterrupt() = Unit
@@ -81,6 +97,7 @@ class MeetButtonService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacks(notify)
+        noticeAt = null
         _instance.value = null
         onChange?.invoke()
         super.onDestroy()
@@ -99,13 +116,17 @@ class MeetButtonService : AccessibilityService() {
         .firstOrNull { it.isVisibleToUser }
 
     companion object {
-        private const val INTERVAL_MILLIS = 300L
+        private const val WINDOW_MILLIS = 300L
+        private const val CONTENT_MILLIS = 1_000L
 
         /**
          * Meeting apps that showed a window since the last call ended: a swipe with the screen off may wake it only for
          * these. The configuration limits events to the meeting apps.
          */
         val seenInCall: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+        /** True while an unmute or the check of a failed one waits for the meeting's button: no slow notices then. */
+        @Volatile var hurry = false
 
         private val _instance = MutableStateFlow<MeetButtonService?>(null)
         /** The connected service, null while the user has it off. */
@@ -148,3 +169,6 @@ class AccessibilityButtonFinder(context: Context) : ButtonFinder {
         return MeetingButton(node.contentDescription?.toString()) { node.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
     }
 }
+
+/** When to run the notice for an event at [now] that may wait [delay]: null keeps the [pending] one, which is soon enough. */
+internal fun noticeDue(pending: Long?, now: Long, delay: Long): Long? = (now + delay).takeIf { pending == null || it < pending }
