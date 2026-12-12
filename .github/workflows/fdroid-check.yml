@@ -90,6 +90,11 @@ jobs:
           EOF
           cat "/home/vagrant/metadata/$APP_ID.yml"
           echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          # Before the clone exists, fdroid takes SOURCE_DATE_EPOCH from the last commit of the recipe
+          # in fdroiddata's git history, and crashes if there is none.
+          git -C /home/vagrant init -q
+          git -C /home/vagrant add config.yml metadata
+          git -C /home/vagrant -c user.name=fdroid-check -c user.email=fdroid-check@localhost commit -qm "Recipe for $TAG"
           chown -R vagrant:vagrant /home/vagrant
 
       - name: Build from source and compare with the release APK
