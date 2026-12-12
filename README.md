@@ -54,10 +54,10 @@ An unmute always lifts every mute SwipeMute set. If the meeting's own mute canno
 
 Download the APK from the [latest release](https://github.com/RisorseArtificiali/swipemute/releases/latest) and open it on the phone, or install it with `adb install`. Each release also lists the APK's SHA-256 checksum.
 
-Releases are signed with this certificate. To check an APK, run `apksigner verify --print-certs` on it and look for this line:
+Releases are signed with this certificate. To check an APK, run `apksigner verify --print-certs` on it and look for this SHA-256 digest. Older build-tools print it after `Signer #1 certificate SHA-256 digest:`, version 37 after `V3.0 Signer: certificate SHA-256 digest:`.
 
 ```
-Signer #1 certificate SHA-256 digest: 1ae994f3b15d430a71573b2b3555b59c3620d6075a622118bd943030cd29a35d
+1ae994f3b15d430a71573b2b3555b59c3620d6075a622118bd943030cd29a35d
 ```
 
 Android installs an update only if it carries the same signature as the installed app. A build you made yourself is signed with your own debug key, so uninstall it before installing a release, and the other way round.

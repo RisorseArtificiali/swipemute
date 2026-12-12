@@ -65,7 +65,8 @@ jobs:
           "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
             --out "SwipeMute-$GITHUB_REF_NAME.apk" app/build/outputs/apk/release/app-release-unsigned.apk
           rm "$keystore"
-          digest=$("$tools/apksigner" verify --print-certs "SwipeMute-$GITHUB_REF_NAME.apk" | sed -nE 's/^Signer #1 certificate SHA-256 digest: //p')
+          # build-tools 36 prints "Signer #1 certificate SHA-256 digest:", 37 prints "V3.0 Signer: certificate SHA-256 digest:".
+          digest=$("$tools/apksigner" verify --print-certs "SwipeMute-$GITHUB_REF_NAME.apk" | sed -nE 's/^.*[Ss]igner.*certificate SHA-256 digest: //p' | sort -u)
           if [ "$digest" != "$CERT_SHA256" ]; then
             echo "::error::Signed with certificate $digest, expected $CERT_SHA256"
             exit 1
