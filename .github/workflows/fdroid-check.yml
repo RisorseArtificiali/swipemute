@@ -1,0 +1,105 @@
+name: F-Droid reproducibility
+
+# Builds a release from source the way F-Droid does, inside F-Droid's buildserver image, and lets
+# fdroidserver compare the result with the signed APK on the GitHub release. A pass means F-Droid
+# can publish the APK signed with the release key; a fail means it cannot.
+on:
+  # A release created by the Release workflow's token starts no other workflow, so this follows the run.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to check, for example v0.1
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  fdroid-build:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    container:
+      # Not pinned on purpose: F-Droid builds with its current image, so the check follows it.
+      image: registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie
+      options: --user root
+    env:
+      APP_ID: com.risorseartificiali.swipemute
+      ANDROID_HOME: /opt/android-sdk
+      TAG: ${{ github.event.inputs.tag || github.event.workflow_run.head_branch }}
+    steps:
+      - name: Install fdroidserver
+        run: |
+          set -eu
+          # The commit Anti-Vocale's reproducible builds use: an unpinned master would change between runs.
+          mkdir -p /opt/fdroidserver
+          curl -sSf https://gitlab.com/fdroid/fdroidserver/-/archive/6af4c4216e43d0fcb29e33919cd0fe8fef7e7400/fdroidserver-6af4c4216e43d0fcb29e33919cd0fe8fef7e7400.tar.gz \
+            | tar -xz --directory=/opt/fdroidserver --strip-components=1
+
+      - name: Write the recipe for the tag
+        run: |
+          set -eu
+          case "$TAG" in v[0-9]*) ;; *) echo "::error::$TAG is not a release tag"; exit 1 ;; esac
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          refs=$(git ls-remote "$repo" "refs/tags/$TAG" "refs/tags/$TAG^{}")
+          # An annotated tag lists its commit on the ^{} line, a lightweight tag on its own line.
+          commit=$(printf '%s\n' "$refs" | awk '$2 ~ /\^\{\}$/ {peeled=$1} {last=$1} END {print peeled ? peeled : last}')
+          [ -n "$commit" ] || { echo "::error::tag $TAG not found"; exit 1; }
+          gradle=$(curl -sSf "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$commit/app/build.gradle.kts")
+          name=$(printf '%s\n' "$gradle" | sed -nE 's/^ *versionName = "([^"]*)"$/\1/p')
+          code=$(printf '%s\n' "$gradle" | sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p')
+          [ "v$name" = "$TAG" ] || { echo "::error::versionName $name does not match $TAG"; exit 1; }
+          [ -n "$code" ] || { echo "::error::versionCode not found in app/build.gradle.kts"; exit 1; }
+          # F-Droid builds under /home/vagrant/build, so the build runs from /home/vagrant like theirs.
+          mkdir -p /home/vagrant/metadata
+          # fdroid wants a config.yml in its working directory; the defaults are enough.
+          : > /home/vagrant/config.yml
+          # A copy of the fdroiddata recipe with this tag's commit and version: keep the two in step.
+          cat > "/home/vagrant/metadata/$APP_ID.yml" <<EOF
+          Categories:
+            - Volume
+            - Voice & Video Chat
+          License: GPL-3.0-or-later
+          SourceCode: $repo
+          IssueTracker: $repo/issues
+
+          AutoName: SwipeMute
+
+          RepoType: git
+          Repo: $repo.git
+          Binaries: $repo/releases/download/v%v/SwipeMute-v%v.apk
+
+          Builds:
+            - versionName: '$name'
+              versionCode: $code
+              commit: $commit
+              subdir: app
+              gradle:
+                - yes
+
+          # The release certificate, CERT_SHA256 in release.yml.
+          AllowedAPKSigningKeys: 1ae994f3b15d430a71573b2b3555b59c3620d6075a622118bd943030cd29a35d
+
+          AutoUpdateMode: Version
+          UpdateCheckMode: Tags ^v[\d.]+$
+          CurrentVersion: '$name'
+          CurrentVersionCode: $code
+          EOF
+          cat "/home/vagrant/metadata/$APP_ID.yml"
+          echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
+          chown -R vagrant:vagrant /home/vagrant
+
+      - name: Build from source and compare with the release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          . /etc/profile.d/bsenv.sh
+          # --stop: without it fdroid build logs a failed comparison and still exits 0.
+          sudo -u vagrant env PATH="/opt/fdroidserver:$PATH" PYTHONPATH=/opt/fdroidserver PYTHONUNBUFFERED=true \
+            HOME=/home/vagrant ANDROID_HOME="$ANDROID_HOME" \
+            sh -c "cd /home/vagrant && fdroid build --verbose --stop --no-tarball $APP_ID:$VERSION_CODE" 2>&1 | tee /tmp/fdroid-build.log
+          grep -q 'compared built binary to supplied reference binary successfully' /tmp/fdroid-build.log
+          grep -q 'supplied reference binary has allowed signer' /tmp/fdroid-build.log
