@@ -9,7 +9,7 @@
     <string name="status_idle_text">Attiva l\'ascolto per mutare il microfono con uno scorrimento sugli auricolari.</string>
     <string name="status_on_text">Scorri verso il basso su un auricolare per mutare.</string>
     <string name="status_muted_text">Scorri verso l\'alto su un auricolare per riattivare il microfono.</string>
-    <string name="status_wait_text">Gli scorrimenti funzionano quando inizia una chiamata Meet o Teams.</string>
+    <string name="status_wait_text">Gli scorrimenti funzionano appena inizia una chiamata via internet, come Meet o Teams.</string>
     <string name="permission_needed">SwipeMute ha bisogno dell\'autorizzazione Dispositivi nelle vicinanze per ascoltare. Puoi concederla nelle impostazioni dell\'app.</string>
     <string name="in_call">In chiamata</string>
     <string name="no_call">In attesa di una chiamata</string>
@@ -45,10 +45,10 @@
     <string name="highlight_tap_unmuted">Microfono riattivato dalla bolla</string>
     <string name="highlight_tap_failed">La bolla non è riuscita a cambiare il microfono</string>
     <string name="accessibility_label">SwipeMute: pulsante muto della riunione</string>
-    <string name="accessibility_description">Permette a SwipeMute di premere il pulsante del microfono di Google Meet e Microsoft Teams quando scorri, così la riunione ti mostra muto a tutti. SwipeMute guarda solo quelle due app e legge solo il pulsante del microfono. Nota anche i tasti del volume del telefono, perché una pressione non sia presa per uno scorrimento, e ignora tutti gli altri tasti. Non salva nulla.</string>
+    <string name="accessibility_description">Permette a SwipeMute di premere il pulsante del microfono di Google Meet e Microsoft Teams quando scorri, così la riunione ti mostra muto a tutti. SwipeMute riceve eventi solo da quelle due app. Ignora le finestre delle altre app: controlla a quale app appartiene ciascuna e non ne conserva nulla. Durante una chiamata nota anche i tasti del volume del telefono, perché una pressione non sia presa per uno scorrimento, e lascia passare ogni tasto senza modificarlo. SwipeMute non ha accesso a internet. Funziona solo dopo che hai accettato l\'informativa nell\'app.</string>
     <string name="button_title">Premi il pulsante muto della riunione</string>
     <string name="button_on_text">Attivo: con Meet o Teams a schermo, lo scorrimento preme il loro pulsante del microfono, così tutti ti vedono muto. Altrimenti si usa il muto di sistema.</string>
-    <string name="button_off_text">Spento: il microfono viene mutato dal sistema, e Meet continua a mostrarlo attivo</string>
+    <string name="button_off_text">Spento: uno scorrimento usa il pulsante di muto della notifica di Teams se l\'accesso alle notifiche è attivo, altrimenti il muto di sistema, che Meet non mostra</string>
     <string name="button_open_settings">Apri le impostazioni di accessibilità</string>
     <string name="channel_waiting">Muto ancora attivo nella riunione</string>
     <string name="waiting_title">Ancora muto nella riunione</string>
@@ -69,4 +69,15 @@
     <string name="wake_on_text">Attivo: in una chiamata Meet con il telefono bloccato, lo scorrimento accende lo schermo per circa un secondo, preme il pulsante del microfono di Meet e rispegne lo schermo. Il telefono resta bloccato, e tutti vedono il cambio.</string>
     <string name="wake_off_text">Spento: con il telefono bloccato, gli altri continuano a vederti con il microfono acceso in Meet, e togliere un muto messo con il suo pulsante aspetta lo sblocco.</string>
     <string name="wake_needs_button">Serve \"Premi il pulsante muto della riunione\" attivo.</string>
+    <string name="notice_title">Lasciare che SwipeMute prema il pulsante della riunione?</string>
+    <string name="notice_intro">SwipeMute usa un servizio di accessibilità di Android per premere il pulsante del microfono di Google Meet e Microsoft Teams quando scorri, così tutti nella riunione ti vedono muto.</string>
+    <string name="notice_windows">Cerca il pulsante del microfono nelle finestre di Meet e Teams. Ignora le finestre delle altre app: controlla a quale app appartiene ciascuna e non ne conserva nulla.</string>
+    <string name="notice_keys">Durante una chiamata nota i tasti del volume del telefono, perché una pressione non sia presa per uno scorrimento. I tasti passano senza modifiche.</string>
+    <string name="notice_offline">Niente esce dal telefono, a meno che tu non condivida il registro eventi: SwipeMute non ha accesso a internet.</string>
+    <string name="notice_without">Senza questo servizio, SwipeMute usa il pulsante di muto della notifica della riunione, se gli dai l\'accesso alle notifiche, altrimenti il muto di sistema, che la riunione non mostra.</string>
+    <string name="notice_agree">Accetto</string>
+    <string name="notice_decline">No, grazie</string>
+    <string name="notice_declined">SwipeMute non userà il servizio di accessibilità.</string>
+    <string name="button_waiting_text">Attivo nelle impostazioni di Android, ma non usato finché non accetti l\'informativa</string>
+    <string name="button_turn_on">Attiva</string>
 </resources>

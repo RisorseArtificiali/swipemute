@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "app.swipemute"
+    namespace = "com.risorseartificiali.swipemute"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
-        applicationId = "app.swipemute"
+        applicationId = "com.risorseartificiali.swipemute"
         // Android 12: first release with the system microphone toggle (sensor privacy).
         minSdk = 31
         // Not 37: Android 17 restricts audio changes from background apps.

@@ -1,0 +1,26 @@
+SwipeMute silencia tu micrófono en una llamada por internet (Meet, Teams, WhatsApp y similares) cuando deslizas el dedo hacia abajo para bajar el volumen en tus auriculares Bluetooth, y lo reactiva cuando deslizas hacia arriba. No necesitas tocar el teléfono.
+
+<b>Dos formas de silenciar</b>
+<ul>
+<li><b>Silencio dentro de la aplicación</b> para Google Meet y Microsoft Teams. SwipeMute pulsa el botón del micrófono de la propia reunión, así la reunión te muestra como silenciado ante todos. Usa un servicio de accesibilidad opcional o, en Teams, el botón de silencio de su notificación de llamada.</li>
+<li><b>Silencio del sistema</b> para cualquier otra aplicación de llamadas por internet. Nadie te oye, pero la aplicación sigue mostrándote con el micrófono activado.</li>
+</ul>
+
+<b>También funciona con el teléfono bloqueado</b>
+Con el teléfono bloqueado, SwipeMute usa el botón de silencio de la notificación de llamada de Teams, si permites el acceso a notificaciones. En Meet, con el servicio de accesibilidad activado, enciende la pantalla un momento, pulsa el botón y vuelve a bloquear el teléfono.
+
+<b>Confirmación que puedes sentir</b>
+Después de cada deslizamiento, una vibración distinta confirma el silencio o la reactivación, y otra te avisa cuando no se ha podido llevar a cabo. Una burbuja flotante opcional muestra el estado del micrófono y lo cambia con un toque.
+
+<b>Privado por diseño</b>
+SwipeMute no tiene permiso de internet, ni cuentas, ni anuncios, ni analítica. Su registro de eventos se queda en tu teléfono; puedes compartirlo tú mismo para informar de un problema.
+
+<b>Requisitos y límites</b>
+<ul>
+<li>Android 12 o posterior.</li>
+<li>Solo llamadas por internet: los deslizamientos no hacen nada durante una llamada telefónica normal.</li>
+<li>Auriculares que cambien el volumen al deslizar el dedo en ellos. Probado con Huawei FreeBuds Pro 4.</li>
+<li>El silencio dentro de la aplicación lee las etiquetas de los botones de Meet y Teams en el idioma de tu teléfono. Si configuras un idioma solo para Meet o Teams, no se tiene en cuenta.</li>
+</ul>
+
+SwipeMute es software libre, con licencia GPL-3.0-or-later.

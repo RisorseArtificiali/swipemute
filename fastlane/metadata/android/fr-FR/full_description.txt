@@ -1,0 +1,26 @@
+SwipeMute coupe votre micro pendant un appel par internet (Meet, Teams, WhatsApp et similaires) quand vous balayez vers le bas pour baisser le volume sur vos écouteurs Bluetooth, et le réactive quand vous balayez vers le haut. Pas besoin de toucher le téléphone.
+
+<b>Deux façons de couper le micro</b>
+<ul>
+<li><b>Coupure dans l'appli</b> pour Google Meet et Microsoft Teams. SwipeMute appuie sur le bouton du micro de la réunion elle-même, donc la réunion vous affiche comme coupé pour tout le monde. Cela passe par un service d'accessibilité facultatif ou, pour Teams, par le bouton de coupure de sa notification d'appel.</li>
+<li><b>Coupure système</b> pour toutes les autres applis d'appel par internet. Personne ne vous entend, mais l'appli continue d'afficher votre micro comme activé.</li>
+</ul>
+
+<b>Fonctionne aussi téléphone verrouillé</b>
+Téléphone verrouillé, SwipeMute utilise le bouton de coupure de la notification d'appel de Teams, si vous autorisez l'accès aux notifications. Pour Meet, avec le service d'accessibilité activé, il allume l'écran un instant, appuie sur le bouton et verrouille de nouveau le téléphone.
+
+<b>Un retour que vous sentez</b>
+Après chaque balayage, une vibration différente confirme la coupure ou la réactivation du micro, et une autre vous signale que l'action n'a pas pu être menée à bien. Une bulle flottante facultative affiche l'état du micro et le bascule d'un toucher.
+
+<b>Confidentialité dès la conception</b>
+SwipeMute n'a aucune autorisation d'accès à internet, aucun compte, aucune publicité et aucune statistique d'usage. Son journal des événements reste sur votre téléphone ; vous pouvez le partager vous-même pour signaler un problème.
+
+<b>Prérequis et limites</b>
+<ul>
+<li>Android 12 ou version ultérieure.</li>
+<li>Appels par internet uniquement : les balayages ne font rien pendant un appel téléphonique classique.</li>
+<li>Des écouteurs qui changent le volume quand vous les balayez. Testé avec les Huawei FreeBuds Pro 4.</li>
+<li>La coupure dans l'appli lit les libellés des boutons de Meet et de Teams dans la langue de votre téléphone. Une langue définie pour Meet ou Teams seulement n'est pas prise en compte.</li>
+</ul>
+
+SwipeMute est un logiciel libre, sous licence GPL-3.0-or-later.

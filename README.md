@@ -1,6 +1,6 @@
 # SwipeMute
 
-Android app that mutes your microphone in meetings when you swipe the volume down on your Bluetooth earbuds, and unmutes it when you swipe up. Work in progress; licensed under GPL-3.0-or-later.
+Android app that mutes your microphone in meetings when you swipe the volume down on your Bluetooth earbuds, and unmutes it when you swipe up. Licensed under GPL-3.0-or-later.
 
 <p>
   <img src="docs/screenshots/main.png" width="300" alt="SwipeMute's main screen: the microphone state, waiting for a call, and the switches for listening, the floating bubble and the meeting's mute button">
@@ -9,15 +9,16 @@ Android app that mutes your microphone in meetings when you swipe the volume dow
 
 ## How a swipe mutes you
 
-A swipe down on the earbuds during a call mutes you, a swipe up unmutes you, and tapping the floating bubble switches between the two. SwipeMute mutes you in one of two ways.
+A swipe down on the earbuds during an internet call (Meet, Teams, WhatsApp and the like) mutes you, a swipe up unmutes you, and tapping the floating bubble switches between the two. Swipes do nothing during a regular phone call. SwipeMute mutes you in one of two ways.
 
 ### In-app mute: supported meeting apps only
 
-SwipeMute presses the meeting app's own microphone button through its accessibility service, as if you had tapped it. The meeting app shows you as muted, to you and to everyone else in the meeting.
+SwipeMute presses the meeting app's own microphone button, as if you had tapped it. The meeting app shows you as muted, to you and to everyone else in the meeting.
 
-- Supported apps: Google Meet and Microsoft Teams, in English.
-- The button must be on screen: the meeting is in front, the phone is unlocked and the meeting shows its controls.
-- The accessibility service must be turned on (see Setup).
+- Supported apps: Google Meet and Microsoft Teams, in the phone's language.
+- Teams: SwipeMute uses the Mute button of Teams' call notification, which works with the phone locked too. This needs notification access. Without it, the button on screen is used, as for Meet.
+- Meet: SwipeMute presses the microphone button on Meet's call screen through its accessibility service. With the phone locked it turns the screen on for about a second, presses the button and turns the screen off again; the phone stays locked. You can turn this off with the "Wake the screen for Meet" switch.
+- With the phone unlocked, the button must be on screen: the meeting is in front and shows its controls.
 
 ### System mute: every app
 
@@ -28,21 +29,21 @@ When the in-app mute cannot be used, SwipeMute turns on the phone's system micro
 | Apps | Supported meeting apps only (list below) | Any meeting or call app |
 | The meeting shows you as muted | Yes, to you and to the others | No, it keeps showing you as unmuted |
 | Others hear you | No | No |
-| Needs | Accessibility service on, meeting button on screen | Nothing extra |
+| Needs | Notification access (Teams) or the accessibility service (Meet and Teams) | Nothing extra |
 | Used | Whenever the meeting's button can be reached | In every other case |
 
 Supported apps for the in-app mute:
 
-| App | Package | Button labels checked |
+| App | Package | Button labels |
 |---|---|---|
-| Google Meet | `com.google.android.apps.tachyon` | English |
-| Microsoft Teams | `com.microsoft.teams` | English |
+| Google Meet | `com.google.android.apps.tachyon` | Read from the app in the phone's language |
+| Microsoft Teams | `com.microsoft.teams` | Read from the app in the phone's language |
 
 The list lives in `app/src/main/res/raw/meeting_apps.txt`.
 
-Meet hides its controls a few seconds after you last touch the screen, and its microphone button disappears with them. So with the phone lying still during a meeting, the system mute is the normal case. SwipeMute deliberately does not tap the screen on its own to bring the controls back.
+Meet hides its controls a few seconds after you last touch the screen, and its microphone button disappears with them. So with the phone unlocked and lying still during a Meet call, the system mute is the normal case; locking the phone lets SwipeMute wake the screen and press the button. SwipeMute deliberately does not tap the screen on its own to bring the controls back.
 
-An unmute always lifts every mute SwipeMute set. If the meeting's own mute cannot be reached (phone locked, meeting not on screen), SwipeMute shows a "still muted in the meeting" notification and lifts the mute as soon as the meeting's call screen is back. At the end of a call SwipeMute lifts its own mutes.
+An unmute always lifts every mute SwipeMute set. If the meeting's own mute cannot be reached (meeting not on screen, no notification button), SwipeMute shows a "still muted in the meeting" notification and lifts the mute as soon as the meeting's call screen is back. At the end of a call SwipeMute lifts its own mutes.
 
 ## Requirements
 
@@ -51,7 +52,7 @@ An unmute always lifts every mute SwipeMute set. If the meeting's own mute canno
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/paoloantinori/swipemute/releases/latest) and open it on the phone, or install it with `adb install`. Each release also lists the APK's SHA-256 checksum.
+Download the APK from the [latest release](https://github.com/RisorseArtificiali/swipemute/releases/latest) and open it on the phone, or install it with `adb install`. Each release also lists the APK's SHA-256 checksum.
 
 Releases are signed with this certificate. To check an APK, run `apksigner verify --print-certs` on it and look for this line:
 
@@ -78,14 +79,17 @@ SwipeMute asks for each permission when you turn on the feature that needs it:
 
 - Nearby devices, when you turn on "Listen for gestures": required, SwipeMute cannot follow the call without it. Notifications are asked at the same time, for the listening notification and the "still muted in the meeting" notice.
 - Display over other apps, when you turn on the floating bubble: optional. Without it the microphone state shows only in the notification.
-- The accessibility service "SwipeMute: meeting mute button", from accessibility settings: optional. Without it SwipeMute always uses the system mute, and the meeting keeps showing you as unmuted.
+- Notification access, from the "Mute Teams from its call notification" card: optional. It lets a swipe use Teams' own Mute button, also with the phone locked.
+- The accessibility service "SwipeMute: meeting mute button": optional. The app first shows what the service reads and asks you to agree, then opens the accessibility settings. A service turned on straight from the settings stays inactive until you agree in the app. Without it and without notification access, SwipeMute uses the system mute, and the meeting keeps showing you as unmuted.
 
 ## Privacy
 
-- SwipeMute has no internet permission and no network code: nothing leaves the phone.
-- Its activity log stays in the app's private storage and holds only times, volume values, call states and mute results, never what is on screen.
+- SwipeMute has no internet permission and no network code: nothing leaves the phone unless you share the event log yourself.
+- Its event log stays in the app's private storage and holds only times, volume values, call states and mute results, never what is on screen.
 - Backup and device transfer are off for its data.
-- The accessibility service skips keyboards and system windows and looks only for the meeting app's microphone button. Nothing it reads is stored.
+- The accessibility service receives events only from Meet and Teams. It ignores other apps' windows: it checks which app each one belongs to and keeps nothing from them.
+
+The full privacy policy is in [PRIVACY.md](PRIVACY.md).
 
 ## Known limits
 
@@ -99,4 +103,4 @@ SwipeMute asks for each permission when you turn on the feature that needs it:
 - In the first minutes after the phone restarts, Android can deliver the volume changes late, because it is still busy with the start-up backlog: in one test, three minutes after a restart, swipes went unanswered for about a minute and a half and arrived after the call had ended. Half an hour after the restart the same sequence worked in real time. A late change is also judged by where the call's audio is when it arrives, not when it happened.
 - Android does not say which app changed the volume. Another app installed on the phone can step the call volume during a meeting with earbuds in, and SwipeMute takes that for a swipe and mutes or unmutes you, pressing the meeting's own button when it can. Install only apps you trust; any app can already switch the phone's system microphone mute without SwipeMute.
 - Single press, double tap and the other press gestures cannot be used. During a call the FreeBuds Pro 4 send single press and double tap as "hang up" to the phone's call system, and the other presses send nothing to Android.
-- Meeting labels are checked in English only; with other languages SwipeMute uses the system mute.
+- Meeting labels are read from Meet and Teams in the phone's language, with English as a fallback. A language set for Meet or Teams alone, or Teams in a work profile, gets the English labels only; with any other label SwipeMute uses the system mute.

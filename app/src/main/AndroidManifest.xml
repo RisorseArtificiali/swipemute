@@ -11,7 +11,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- The meeting apps, so a tap on the waiting notice can open the one the unmute waits for. -->
+    <!-- The meeting apps, so a tap on the waiting notice can open the one the unmute waits for, and so their button labels
+         can be read from their own strings in the phone's language. -->
     <queries>
         <package android:name="com.google.android.apps.tachyon" />
         <package android:name="com.microsoft.teams" />

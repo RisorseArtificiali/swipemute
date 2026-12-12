@@ -1,0 +1,26 @@
+SwipeMute mutes your microphone in an internet call (Meet, Teams, WhatsApp and the like) when you swipe the volume down on your Bluetooth earbuds, and unmutes it when you swipe up. You don't need to reach for the phone.
+
+<b>Two ways to mute</b>
+<ul>
+<li><b>In-app mute</b> for Google Meet and Microsoft Teams. SwipeMute presses the meeting's own microphone button, so the meeting shows you as muted to everyone. This uses an optional accessibility service, or for Teams the mute button of its call notification.</li>
+<li><b>System mute</b> for every other internet call app. Nobody hears you, but the app keeps showing you as unmuted.</li>
+</ul>
+
+<b>Also works with the phone locked</b>
+With the phone locked, SwipeMute uses the mute button in Teams' call notification, if you allow notification access. For Meet, with the accessibility service on, it wakes the screen for a moment, presses the button and locks the phone again.
+
+<b>Feedback you can feel</b>
+After each swipe, a different vibration confirms the mute or the unmute, and another tells you when it could not be carried out. An optional floating bubble shows the microphone state and toggles it with a tap.
+
+<b>Private by design</b>
+SwipeMute has no internet permission, no accounts, no ads and no analytics. Its event log stays on your phone; you can share it yourself to report a problem.
+
+<b>Requirements and limits</b>
+<ul>
+<li>Android 12 or later.</li>
+<li>Internet calls only: swipes do nothing during a regular phone call.</li>
+<li>Earbuds that change the volume when you swipe them. Tested with Huawei FreeBuds Pro 4.</li>
+<li>The in-app mute reads the Meet and Teams button labels in your phone's language. A language set for Meet or Teams alone is not followed.</li>
+</ul>
+
+SwipeMute is free software, licensed under GPL-3.0-or-later.

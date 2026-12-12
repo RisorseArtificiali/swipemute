@@ -1,0 +1,26 @@
+SwipeMute schaltet dein Mikrofon in einem Internetanruf (Meet, Teams, WhatsApp und Ähnliches) stumm, wenn du auf deinen Bluetooth-Ohrhörern nach unten wischst, um die Lautstärke zu senken, und schaltet es wieder ein, wenn du nach oben wischst. Du musst nicht zum Telefon greifen.
+
+<b>Zwei Arten der Stummschaltung</b>
+<ul>
+<li><b>Stummschaltung in der App</b> für Google Meet und Microsoft Teams. SwipeMute drückt die eigene Mikrofontaste des Meetings, sodass das Meeting dich für alle als stummgeschaltet anzeigt. Dafür dient ein optionaler Bedienungshilfen-Dienst oder, bei Teams, die Stummschalttaste seiner Anrufbenachrichtigung.</li>
+<li><b>Systemstummschaltung</b> für jede andere App für Internetanrufe. Niemand hört dich, aber die App zeigt dich weiter als nicht stummgeschaltet an.</li>
+</ul>
+
+<b>Funktioniert auch bei gesperrtem Telefon</b>
+Bei gesperrtem Telefon nutzt SwipeMute die Stummschalttaste in der Anrufbenachrichtigung von Teams, wenn du den Benachrichtigungszugriff erlaubst. Bei Meet weckt es mit eingeschaltetem Bedienungshilfen-Dienst kurz den Bildschirm, drückt die Taste und sperrt das Telefon wieder.
+
+<b>Rückmeldung, die du spürst</b>
+Nach jeder Wischgeste bestätigt eine eigene Vibration die Stummschaltung oder das Einschalten, und eine andere zeigt an, wenn das nicht geklappt hat. Eine optionale schwebende Blase zeigt den Mikrofonstatus an und schaltet ihn per Tippen um.
+
+<b>Datenschutz von Grund auf</b>
+SwipeMute hat keine Internetberechtigung, keine Konten, keine Werbung und keine Analyse. Sein Ereignisprotokoll bleibt auf deinem Telefon; du kannst es selbst teilen, um ein Problem zu melden.
+
+<b>Voraussetzungen und Grenzen</b>
+<ul>
+<li>Android 12 oder neuer.</li>
+<li>Nur Internetanrufe: Wischgesten bewirken bei einem normalen Telefonanruf nichts.</li>
+<li>Ohrhörer, die bei einer Wischgeste die Lautstärke ändern. Getestet mit Huawei FreeBuds Pro 4.</li>
+<li>Die Stummschaltung in der App liest die Tastenbeschriftungen von Meet und Teams in der Sprache deines Telefons. Eine nur für Meet oder Teams eingestellte Sprache wird nicht berücksichtigt.</li>
+</ul>
+
+SwipeMute ist freie Software unter der Lizenz GPL-3.0-or-later.

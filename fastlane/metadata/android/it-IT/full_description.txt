@@ -1,0 +1,26 @@
+SwipeMute mette in muto il microfono durante una chiamata via internet (Meet, Teams, WhatsApp e simili) quando abbassi il volume con uno swipe sugli auricolari Bluetooth, e lo riattiva quando lo alzi. Non serve prendere in mano il telefono.
+
+<b>Due modi di mettere in muto</b>
+<ul>
+<li><b>Muto nell'app</b> per Google Meet e Microsoft Teams. SwipeMute preme il pulsante del microfono della riunione, quindi tutti ti vedono in muto. Usa un servizio di accessibilità facoltativo oppure, per Teams, il pulsante di muto della sua notifica di chiamata.</li>
+<li><b>Muto di sistema</b> per tutte le altre app di chiamata via internet. Nessuno ti sente, ma l'app continua a mostrarti con il microfono attivo.</li>
+</ul>
+
+<b>Funziona anche a telefono bloccato</b>
+A telefono bloccato SwipeMute usa il pulsante di muto della notifica di chiamata di Teams, se gli dai l'accesso alle notifiche. Con Meet, se il servizio di accessibilità è attivo, accende lo schermo per un attimo, preme il pulsante e blocca di nuovo il telefono.
+
+<b>Conferme che senti</b>
+Dopo ogni swipe una vibrazione diversa conferma il muto o la riattivazione, un'altra ti avvisa quando non è andato a buon fine. Una bolla flottante facoltativa mostra lo stato del microfono e lo cambia con un tocco.
+
+<b>Privacy</b>
+SwipeMute non ha il permesso di accedere a internet, non ha account, pubblicità o statistiche. Il registro eventi resta sul telefono; puoi condividerlo tu per segnalare un problema.
+
+<b>Requisiti e limiti</b>
+<ul>
+<li>Android 12 o successivo.</li>
+<li>Solo chiamate via internet: durante una normale telefonata gli swipe non fanno nulla.</li>
+<li>Auricolari che cambiano il volume con uno swipe. Provato con Huawei FreeBuds Pro 4.</li>
+<li>Il muto nell'app legge le etichette dei pulsanti di Meet e Teams nella lingua del telefono. Una lingua impostata solo per Meet o Teams non viene seguita.</li>
+</ul>
+
+SwipeMute è software libero, con licenza GPL-3.0-or-later.

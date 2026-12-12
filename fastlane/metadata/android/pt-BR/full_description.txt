@@ -1,0 +1,26 @@
+O SwipeMute silencia seu microfone em uma chamada pela internet (Meet, Teams, WhatsApp e similares) quando você desliza o volume para baixo nos fones de ouvido Bluetooth, e o reativa quando você desliza para cima. Você não precisa pegar o telefone.
+
+<b>Duas formas de silenciar</b>
+<ul>
+<li><b>Silenciamento no app</b> para Google Meet e Microsoft Teams. O SwipeMute pressiona o botão de microfone da própria reunião, para que a reunião mostre você silenciado para todos. Isso usa um serviço de acessibilidade opcional ou, no Teams, o botão de silenciar da notificação da chamada.</li>
+<li><b>Silenciamento do sistema</b> para qualquer outro app de chamada pela internet. Ninguém ouve você, mas o app continua mostrando você com o microfone ativado.</li>
+</ul>
+
+<b>Funciona também com o telefone bloqueado</b>
+Com o telefone bloqueado, o SwipeMute usa o botão de silenciar da notificação de chamada do Teams, se você permitir o acesso a notificações. No Meet, com o serviço de acessibilidade ativado, ele acorda a tela por um instante, pressiona o botão e bloqueia o telefone de novo.
+
+<b>Retorno que você sente</b>
+Após cada deslize, uma vibração diferente confirma o silenciamento ou a reativação, e outra avisa quando a ação não pôde ser concluída. Uma bolha flutuante opcional mostra o estado do microfone e o alterna com um toque.
+
+<b>Privado por princípio</b>
+O SwipeMute não tem permissão de internet, contas, anúncios nem análise de uso. O registro de eventos fica no seu telefone; você mesmo pode compartilhá-lo para relatar um problema.
+
+<b>Requisitos e limites</b>
+<ul>
+<li>Android 12 ou posterior.</li>
+<li>Somente chamadas pela internet: os deslizes não fazem nada durante uma chamada telefônica comum.</li>
+<li>Fones que alteram o volume quando você desliza neles. Testado com o Huawei FreeBuds Pro 4.</li>
+<li>O silenciamento no app lê os rótulos dos botões do Meet e do Teams no idioma do seu telefone. Um idioma definido apenas para o Meet ou o Teams não é seguido.</li>
+</ul>
+
+O SwipeMute é software livre, licenciado sob a GPL-3.0-or-later.

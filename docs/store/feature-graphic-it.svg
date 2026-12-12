@@ -1,0 +1,13 @@
+<svg width="1024" height="500" viewBox="0 0 1024 500" xmlns="http://www.w3.org/2000/svg">
+<rect width="1024" height="500" fill="#26348B"/>
+<g transform="translate(70,100) scale(2.8)">
+<path fill="#fff" d="M38,37a10,10 0,0 1,20 0v13a10,10 0,0 1,-20 0z"/>
+<path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M30,50a18,18 0,0 0,36 0M48,68V79M39,79H57"/>
+<path fill="none" stroke="#26348B" stroke-width="11" stroke-linecap="round" d="M29,30L67,77"/>
+<path fill="none" stroke="#FF8A65" stroke-width="5" stroke-linecap="round" d="M29,30L67,77"/>
+<path fill="none" stroke="#FF8A65" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M78,35V69M71,62L78,69L85,62"/>
+</g>
+<text x="400" y="215" fill="#fff" font-family="Roboto,Helvetica,sans-serif" font-size="68" font-weight="700">SwipeMute</text>
+<text x="400" y="285" fill="#fff" font-family="Roboto,Helvetica,sans-serif" font-size="34">Scorri in basso sugli auricolari.</text>
+<text x="400" y="330" fill="#FF8A65" font-family="Roboto,Helvetica,sans-serif" font-size="34" font-weight="500">Sei in muto nelle chiamate via internet.</text>
+</svg>

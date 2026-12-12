@@ -1,8 +1,12 @@
 # Meeting apps whose own microphone button SwipeMute can press.
 # package | resource id of the button | labels while muted | labels while the microphone is on
 # Labels are the button's content description, and the title of the mute action in the app's call notification
-# when it has one (Teams: the same words), comma separated, one entry per language checked on a real phone.
-# English only so far; with any other label the button is skipped and the system mute is used.
+# when it has one, comma separated. A label written @name is the app's own string of that name, read in the
+# phone's language, again after a language change or an update of the app; the English words stay as a fallback
+# if the app renames its strings, has its own language setting, or lives in another profile. Keep at least one plain
+# label per state (MeetingButtonTest checks it).
+# Names read from the apps' resources on 2026-12-12 (Meet 388, Teams 1416). With any other label the button is
+# skipped and the system mute is used.
 # A new app also goes in packageNames of res/xml/meet_button_service.xml; MeetingButtonTest checks the two match.
-com.google.android.apps.tachyon | majorca_audio_input | Turn microphone on | Turn microphone off
-com.microsoft.teams | call_control_mute | Unmute | Mute
+com.google.android.apps.tachyon | majorca_audio_input | Turn microphone on, @turn_mic_on_content_description | Turn microphone off, @turn_mic_off_content_description
+com.microsoft.teams | call_control_mute | Unmute, @cd_call_control_mic_muted_button, @notifications_call_unmute_title | Mute, @cd_call_control_mic_unmuted_button, @notifications_call_mute_title
