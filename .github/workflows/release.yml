@@ -61,8 +61,10 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           keystore="$RUNNER_TEMP/release.p12"
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
-          # A PKCS12 keystore: the key has the store's password.
-          "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
+          # A PKCS12 keystore: the key has the store's password. --alignment-preserved keeps the zip
+          # exactly as Gradle wrote it: F-Droid copies only the signature onto its own build, which
+          # fails to verify if apksigner realigned any entry.
+          "$tools/apksigner" sign --alignment-preserved --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
             --out "SwipeMute-$GITHUB_REF_NAME.apk" app/build/outputs/apk/release/app-release-unsigned.apk
           rm "$keystore"
           # build-tools 36 prints "Signer #1 certificate SHA-256 digest:", 37 prints "V3.0 Signer: certificate SHA-256 digest:".
