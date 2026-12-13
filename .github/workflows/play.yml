@@ -1,0 +1,75 @@
+name: Google Play
+
+# Uploads the store listing in fastlane/metadata/android (texts, icon, feature graphic, screenshots)
+# and, given a tag, that release's signed bundle as a draft on a track. The listing is the app's, not
+# a version's, so it comes from the dispatched branch and applies as soon as the edit is committed;
+# only the bundle waits as a draft. Nothing is committed if any part of the edit fails.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose SwipeMute-<tag>.aab to upload, for example v0.1. Empty uploads the listing only.
+        required: false
+      track:
+        description: Track for the bundle
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+
+permissions:
+  contents: read
+
+# Two runs would each open an edit of the same app, and the first commit invalidates the other.
+# GitHub keeps one waiting run per group: a third dispatch replaces the one still queued.
+concurrency:
+  group: play
+  cancel-in-progress: false
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event.inputs.tag }}
+      TRACK: ${{ github.event.inputs.track }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the store metadata
+        run: python3 scripts/check_store_metadata.py
+      # fastlane 2.243.0 needs Ruby 3.3 or later, and the runner has 3.2. Gemfile.lock pins every gem.
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.4'
+          bundler-cache: true
+      - name: Download the release bundle
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "SwipeMute-$TAG.aab" --pattern "mapping-$TAG.txt" --dir "$RUNNER_TEMP"
+      - name: Upload to Google Play
+        shell: bash
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::The PLAY_SERVICE_ACCOUNT_JSON secret is missing"
+            exit 1
+          fi
+          key="$RUNNER_TEMP/play.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$key"
+          args=(--package_name com.risorseartificiali.swipemute --json_key "$key"
+                --metadata_path fastlane/metadata/android --skip_upload_apk true)
+          if [ -n "$TAG" ]; then
+            # Draft: Play accepts only drafts until the app is first published, and a draft waits for a person.
+            args+=(--aab "$RUNNER_TEMP/SwipeMute-$TAG.aab" --mapping "$RUNNER_TEMP/mapping-$TAG.txt"
+                   --track "$TRACK" --release_status draft)
+          else
+            # supply attaches even a listing-only upload to one release of the track, so the track must
+            # already hold this branch's versionCode. Changelogs go up only with a bundle.
+            code=$(sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p' app/build.gradle.kts)
+            args+=(--skip_upload_aab true --skip_upload_changelogs true --track "$TRACK" --version_code "$code")
+          fi
+          bundle exec fastlane supply "${args[@]}"
