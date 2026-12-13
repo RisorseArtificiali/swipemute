@@ -52,7 +52,7 @@ An unmute always lifts every mute SwipeMute set. If the meeting's own mute canno
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/RisorseArtificiali/swipemute/releases/latest) and open it on the phone, or install it with `adb install`. Each release also lists the APK's SHA-256 checksum.
+Download the APK from the [latest release](https://github.com/RisorseArtificiali/swipemute/releases/latest) and open it on the phone, or install it with `adb install`. Each release also lists the APK's SHA-256 checksum. The `.aab` file next to it is the bundle for Google Play, which a phone cannot install.
 
 Releases are signed with this certificate. To check an APK, run `apksigner verify --print-certs` on it and look for this SHA-256 digest. Older build-tools print it after `Signer #1 certificate SHA-256 digest:`, version 37 after `V3.0 Signer: certificate SHA-256 digest:`.
 

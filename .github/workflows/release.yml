@@ -8,7 +8,7 @@ permissions:
   contents: write
 
 env:
-  # The release certificate published in the README; the job refuses to publish an APK signed with any other.
+  # The release certificate published in the README; the job refuses to publish an APK or bundle signed with any other.
   CERT_SHA256: 1ae994f3b15d430a71573b2b3555b59c3620d6075a622118bd943030cd29a35d
 
 jobs:
@@ -44,12 +44,15 @@ jobs:
               exit 1
             fi
           fi
-      - name: Test and build the unsigned APK
+      - name: Test and build the unsigned APK and bundle
         run: |
-          ./gradlew testDebugUnitTest assembleRelease
+          # The bundle is for Google Play; adding it leaves the APK that F-Droid compares byte for byte unchanged.
+          ./gradlew testDebugUnitTest assembleRelease bundleRelease
           # The key is loaded only after the build: nothing Gradle downloaded is still running.
           ./gradlew --stop
-      - name: Sign the APK
+      - name: Sign the APK and the bundle
+        # bash -eo pipefail: a failing apksigner or keytool stops the step with its own error.
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -60,28 +63,36 @@ jobs:
           fi
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           keystore="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$keystore"' EXIT
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$keystore"
           # A PKCS12 keystore: the key has the store's password. --alignment-preserved keeps the zip
           # exactly as Gradle wrote it: F-Droid copies only the signature onto its own build, which
           # fails to verify if apksigner realigned any entry.
           "$tools/apksigner" sign --alignment-preserved --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD \
             --out "SwipeMute-$GITHUB_REF_NAME.apk" app/build/outputs/apk/release/app-release-unsigned.apk
-          rm "$keystore"
+          # Play reads a bundle's JAR signature, which apksigner does not write. Same key: it is Play's upload key.
+          jarsigner -keystore "$keystore" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD \
+            -signedjar "SwipeMute-$GITHUB_REF_NAME.aab" app/build/outputs/bundle/release/app-release.aab swipemute
+          check() { [ "$2" = "$CERT_SHA256" ] || { echo "::error::$1 signed with certificate $2, expected $CERT_SHA256"; exit 1; }; }
           # build-tools 36 prints "Signer #1 certificate SHA-256 digest:", 37 prints "V3.0 Signer: certificate SHA-256 digest:".
           digest=$("$tools/apksigner" verify --print-certs "SwipeMute-$GITHUB_REF_NAME.apk" | sed -nE 's/^.*[Ss]igner.*certificate SHA-256 digest: //p' | sort -u)
-          if [ "$digest" != "$CERT_SHA256" ]; then
-            echo "::error::Signed with certificate $digest, expected $CERT_SHA256"
-            exit 1
-          fi
+          check "SwipeMute-$GITHUB_REF_NAME.apk" "$digest"
+          # Not -strict, which rejects every self-signed certificate; an unsigned jar exits 0, hence the grep.
+          jarsigner -verify "SwipeMute-$GITHUB_REF_NAME.aab" | grep -x 'jar verified.' > /dev/null
+          # keytool prints the digest in uppercase hex with colons.
+          digest=$(keytool -printcert -jarfile "SwipeMute-$GITHUB_REF_NAME.aab" | sed -nE 's/^[[:space:]]*SHA256: //p' | tr -d : | tr A-F a-f | sort -u)
+          check "SwipeMute-$GITHUB_REF_NAME.aab" "$digest"
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           apk="SwipeMute-$GITHUB_REF_NAME.apk"
+          aab="SwipeMute-$GITHUB_REF_NAME.aab"
           sha256sum "$apk" > "$apk.sha256"
+          sha256sum "$aab" > "$aab.sha256"
           cp app/build/outputs/mapping/release/mapping.txt "mapping-$GITHUB_REF_NAME.txt"
           # A draft until every file is up, so a failed upload leaves nothing public.
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "SwipeMute $GITHUB_REF_NAME" --generate-notes \
-            "$apk" "$apk.sha256" "mapping-$GITHUB_REF_NAME.txt" LICENSE THIRD_PARTY_LICENSES.md
+            "$apk" "$apk.sha256" "$aab" "$aab.sha256" "mapping-$GITHUB_REF_NAME.txt" LICENSE THIRD_PARTY_LICENSES.md
           gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
