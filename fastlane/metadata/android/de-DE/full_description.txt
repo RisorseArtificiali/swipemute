@@ -12,6 +12,15 @@ Bei gesperrtem Telefon nutzt SwipeMute die Stummschalttaste in der Anrufbenachri
 <b>Rückmeldung, die du spürst</b>
 Nach jeder Wischgeste bestätigt eine eigene Vibration die Stummschaltung oder das Einschalten, und eine andere zeigt an, wenn das nicht geklappt hat. Eine optionale schwebende Blase zeigt den Mikrofonstatus an und schaltet ihn per Tippen um.
 
+<b>Berechtigungen</b>
+SwipeMute fragt jede Berechtigung erst ab, wenn du die Funktion einschaltest, die sie braucht.
+<ul>
+<li>Geräte in der Nähe, um dem Anruf über die Ohrhörer zu folgen. Erforderlich. Benachrichtigungen werden gleichzeitig abgefragt, für die Benachrichtigung zum Zuhören.</li>
+<li>Über anderen Apps einblenden, für die schwebende Blase. Optional.</li>
+<li>Benachrichtigungszugriff, um die Stummschalttaste in der Anrufbenachrichtigung von Teams zu nutzen. Optional.</li>
+<li>Bedienungshilfe, um die Mikrofontaste von Meet und Teams zu drücken. Optional. Die App zeigt zuerst, was der Dienst liest, und bittet um deine Zustimmung. Er liest nur die Fenster von Meet und Teams. Während eines Anrufs bemerkt er auch die Lautstärketasten des Telefons und gibt sie unverändert weiter.</li>
+</ul>
+
 <b>Datenschutz von Grund auf</b>
 SwipeMute hat keine Internetberechtigung, keine Konten, keine Werbung und keine Analyse. Sein Ereignisprotokoll bleibt auf deinem Telefon; du kannst es selbst teilen, um ein Problem zu melden.
 
@@ -21,6 +30,9 @@ SwipeMute hat keine Internetberechtigung, keine Konten, keine Werbung und keine 
 <li>Nur Internetanrufe: Wischgesten bewirken bei einem normalen Telefonanruf nichts.</li>
 <li>Ohrhörer, die bei einer Wischgeste die Lautstärke ändern. Getestet mit Huawei FreeBuds Pro 4.</li>
 <li>Die Stummschaltung in der App liest die Tastenbeschriftungen von Meet und Teams in der Sprache deines Telefons. Eine nur für Meet oder Teams eingestellte Sprache wird nicht berücksichtigt.</li>
+<li>Wischgesten auf den Ohrhörern und die Lautstärketasten des Telefons kommen bei Android als dieselbe Lautstärkeänderung an. Bei einem Anruf über die Ohrhörer schaltet auch eine Lautstärketaste stumm oder wieder laut, wenn der Bildschirm aus ist, oder jederzeit ohne die Bedienungshilfe.</li>
+<li>Eine Wischgeste, die die Lautstärke nicht ändern kann, wird nicht erkannt. Halte die Anruflautstärke von der niedrigsten und der höchsten Stufe fern.</li>
+<li>Android sagt nicht, welche App die Lautstärke geändert hat. Ändert eine andere App die Anruflautstärke, hält SwipeMute das für eine Wischgeste. Installiere nur Apps, denen du vertraust.</li>
 </ul>
 
 SwipeMute ist freie Software unter der Lizenz GPL-3.0-or-later.

@@ -12,6 +12,15 @@ Téléphone verrouillé, SwipeMute utilise le bouton de coupure de la notificati
 <b>Un retour que vous sentez</b>
 Après chaque balayage, une vibration différente confirme la coupure ou la réactivation du micro, et une autre vous signale que l'action n'a pas pu être menée à bien. Une bulle flottante facultative affiche l'état du micro et le bascule d'un toucher.
 
+<b>Autorisations</b>
+SwipeMute demande chaque autorisation quand vous activez la fonction qui en a besoin.
+<ul>
+<li>Appareils à proximité, pour suivre l'appel sur les écouteurs. Obligatoire. Les notifications sont demandées en même temps, pour la notification d'écoute.</li>
+<li>Affichage par-dessus les autres applis, pour la bulle flottante. Facultatif.</li>
+<li>Accès aux notifications, pour utiliser le bouton Couper le micro de la notification d'appel de Teams. Facultatif.</li>
+<li>Service d'accessibilité, pour appuyer sur le bouton du micro de Meet et de Teams. Facultatif. L'appli montre d'abord ce que lit le service et vous demande votre accord. Il ne lit que les fenêtres de Meet et de Teams. Pendant un appel, il remarque aussi les touches de volume du téléphone et les laisse passer sans les modifier.</li>
+</ul>
+
 <b>Confidentialité dès la conception</b>
 SwipeMute n'a aucune autorisation d'accès à internet, aucun compte, aucune publicité et aucune statistique d'usage. Son journal des événements reste sur votre téléphone ; vous pouvez le partager vous-même pour signaler un problème.
 
@@ -21,6 +30,9 @@ SwipeMute n'a aucune autorisation d'accès à internet, aucun compte, aucune pub
 <li>Appels par internet uniquement : les balayages ne font rien pendant un appel téléphonique classique.</li>
 <li>Des écouteurs qui changent le volume quand vous les balayez. Testé avec les Huawei FreeBuds Pro 4.</li>
 <li>La coupure dans l'appli lit les libellés des boutons de Meet et de Teams dans la langue de votre téléphone. Une langue définie pour Meet ou Teams seulement n'est pas prise en compte.</li>
+<li>Les balayages sur les écouteurs et les touches de volume du téléphone arrivent à Android comme le même changement de volume. Avec l'appel sur les écouteurs, une touche de volume coupe ou rétablit aussi le micro écran éteint, ou à tout moment sans le service d'accessibilité.</li>
+<li>Un balayage qui ne peut pas changer le volume n'est pas vu. Gardez le volume d'appel loin du minimum et du maximum.</li>
+<li>Android ne dit pas quelle appli a changé le volume. Si une autre appli change le volume d'appel, SwipeMute le prend pour un balayage. N'installez que des applis de confiance.</li>
 </ul>
 
 SwipeMute est un logiciel libre, sous licence GPL-3.0-or-later.

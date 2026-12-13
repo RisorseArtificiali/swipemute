@@ -12,6 +12,15 @@ With the phone locked, SwipeMute uses the mute button in Teams' call notificatio
 <b>Feedback you can feel</b>
 After each swipe, a different vibration confirms the mute or the unmute, and another tells you when it could not be carried out. An optional floating bubble shows the microphone state and toggles it with a tap.
 
+<b>Permissions</b>
+SwipeMute asks for each permission when you turn on the feature that needs it.
+<ul>
+<li>Nearby devices, to follow the call on your earbuds. Required. Notifications are asked at the same time, for the listening notification.</li>
+<li>Display over other apps, for the floating bubble. Optional.</li>
+<li>Notification access, to use the Mute button of Teams' call notification. Optional.</li>
+<li>Accessibility service, to press the Meet and Teams microphone button. Optional. The app first shows what the service reads and asks you to agree. It reads only the Meet and Teams windows. During a call it also notices the phone's volume keys and passes them on unchanged.</li>
+</ul>
+
 <b>Private by design</b>
 SwipeMute has no internet permission, no accounts, no ads and no analytics. Its event log stays on your phone; you can share it yourself to report a problem.
 
@@ -21,6 +30,9 @@ SwipeMute has no internet permission, no accounts, no ads and no analytics. Its 
 <li>Internet calls only: swipes do nothing during a regular phone call.</li>
 <li>Earbuds that change the volume when you swipe them. Tested with Huawei FreeBuds Pro 4.</li>
 <li>The in-app mute reads the Meet and Teams button labels in your phone's language. A language set for Meet or Teams alone is not followed.</li>
+<li>Earbud swipes and the phone's volume keys reach Android as the same volume change. With the call on the earbuds, a volume key press also mutes or unmutes you when the screen is off, or at any time without the accessibility service.</li>
+<li>A swipe that cannot move the volume is not seen. Keep the call volume off its lowest and highest steps.</li>
+<li>Android does not say which app changed the volume. If another app changes the call volume, SwipeMute takes it for a swipe. Install only apps you trust.</li>
 </ul>
 
 SwipeMute is free software, licensed under GPL-3.0-or-later.

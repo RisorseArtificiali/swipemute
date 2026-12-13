@@ -12,6 +12,15 @@ A telefono bloccato SwipeMute usa il pulsante di muto della notifica di chiamata
 <b>Conferme che senti</b>
 Dopo ogni swipe una vibrazione diversa conferma il muto o la riattivazione, un'altra ti avvisa quando non è andato a buon fine. Una bolla flottante facoltativa mostra lo stato del microfono e lo cambia con un tocco.
 
+<b>Permessi</b>
+SwipeMute chiede ogni permesso quando attivi la funzione che lo usa.
+<ul>
+<li>Dispositivi nelle vicinanze, per seguire la chiamata sugli auricolari. Obbligatorio. Le notifiche vengono chieste insieme, per la notifica di ascolto.</li>
+<li>Mostra sopra altre app, per la bolla flottante. Facoltativo.</li>
+<li>Accesso alle notifiche, per usare il pulsante Disattiva audio della notifica di chiamata di Teams. Facoltativo.</li>
+<li>Servizio di accessibilità, per premere il pulsante del microfono di Meet e Teams. Facoltativo. Prima l'app mostra che cosa legge il servizio e ti chiede di accettare. Legge solo le finestre di Meet e Teams. Durante una chiamata nota anche i tasti del volume del telefono e li lascia passare invariati.</li>
+</ul>
+
 <b>Privacy</b>
 SwipeMute non ha il permesso di accedere a internet, non ha account, pubblicità o statistiche. Il registro eventi resta sul telefono; puoi condividerlo tu per segnalare un problema.
 
@@ -21,6 +30,9 @@ SwipeMute non ha il permesso di accedere a internet, non ha account, pubblicità
 <li>Solo chiamate via internet: durante una normale telefonata gli swipe non fanno nulla.</li>
 <li>Auricolari che cambiano il volume con uno swipe. Provato con Huawei FreeBuds Pro 4.</li>
 <li>Il muto nell'app legge le etichette dei pulsanti di Meet e Teams nella lingua del telefono. Una lingua impostata solo per Meet o Teams non viene seguita.</li>
+<li>Gli swipe sugli auricolari e i tasti del volume del telefono arrivano ad Android come lo stesso cambio di volume. Con la chiamata sugli auricolari, anche un tasto del volume mette o toglie il muto a schermo spento, oppure sempre se il servizio di accessibilità è spento.</li>
+<li>Uno swipe che non può muovere il volume non viene visto. Tieni il volume della chiamata lontano dal minimo e dal massimo.</li>
+<li>Android non dice quale app ha cambiato il volume. Se un'altra app cambia il volume della chiamata, SwipeMute lo prende per uno swipe. Installa solo app di cui ti fidi.</li>
 </ul>
 
 SwipeMute è software libero, con licenza GPL-3.0-or-later.

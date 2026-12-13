@@ -12,6 +12,15 @@ Con el teléfono bloqueado, SwipeMute usa el botón de silencio de la notificaci
 <b>Confirmación que puedes sentir</b>
 Después de cada deslizamiento, una vibración distinta confirma el silencio o la reactivación, y otra te avisa cuando no se ha podido llevar a cabo. Una burbuja flotante opcional muestra el estado del micrófono y lo cambia con un toque.
 
+<b>Permisos</b>
+SwipeMute pide cada permiso cuando activas la función que lo necesita.
+<ul>
+<li>Dispositivos cercanos, para seguir la llamada en los auriculares. Obligatorio. Las notificaciones se piden a la vez, para la notificación de escucha.</li>
+<li>Mostrar sobre otras aplicaciones, para la burbuja flotante. Opcional.</li>
+<li>Acceso a las notificaciones, para usar el botón Silenciar de la notificación de llamada de Teams. Opcional.</li>
+<li>Servicio de accesibilidad, para pulsar el botón del micrófono de Meet y Teams. Opcional. La aplicación muestra primero qué lee el servicio y te pide que aceptes. Solo lee las ventanas de Meet y Teams. Durante una llamada también detecta las teclas de volumen del teléfono y las deja pasar sin cambios.</li>
+</ul>
+
 <b>Privado por diseño</b>
 SwipeMute no tiene permiso de internet, ni cuentas, ni anuncios, ni analítica. Su registro de eventos se queda en tu teléfono; puedes compartirlo tú mismo para informar de un problema.
 
@@ -21,6 +30,9 @@ SwipeMute no tiene permiso de internet, ni cuentas, ni anuncios, ni analítica. 
 <li>Solo llamadas por internet: los deslizamientos no hacen nada durante una llamada telefónica normal.</li>
 <li>Auriculares que cambien el volumen al deslizar el dedo en ellos. Probado con Huawei FreeBuds Pro 4.</li>
 <li>El silencio dentro de la aplicación lee las etiquetas de los botones de Meet y Teams en el idioma de tu teléfono. Si configuras un idioma solo para Meet o Teams, no se tiene en cuenta.</li>
+<li>Los deslizamientos en los auriculares y las teclas de volumen del teléfono llegan a Android como el mismo cambio de volumen. Con la llamada en los auriculares, una tecla de volumen también te silencia o te quita el silencio con la pantalla apagada, o siempre sin el servicio de accesibilidad.</li>
+<li>Un deslizamiento que no puede mover el volumen no se detecta. Mantén el volumen de la llamada lejos del mínimo y del máximo.</li>
+<li>Android no dice qué aplicación cambió el volumen. Si otra aplicación cambia el volumen de la llamada, SwipeMute lo toma por un deslizamiento. Instala solo aplicaciones de confianza.</li>
 </ul>
 
 SwipeMute es software libre, con licencia GPL-3.0-or-later.
