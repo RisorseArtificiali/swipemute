@@ -1,3 +1,11 @@
+<p align="center">
+  <a href="https://play.google.com/store/apps/details?id=com.risorseartificiali.swipemute"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="240"/></a>
+</p>
+
+<p align="center">
+  <a href="#how-this-project-is-built"><img alt="AI-assisted, human-owned development" src="docs/badges/ai-assisted.svg"/></a>
+</p>
+
 # SwipeMute
 
 Android app that mutes your microphone in meetings when you swipe the volume down on your Bluetooth earbuds, and unmutes it when you swipe up. Licensed under GPL-3.0-or-later.
@@ -104,3 +112,7 @@ The full privacy policy is in [PRIVACY.md](PRIVACY.md).
 - Android does not say which app changed the volume. Another app installed on the phone can step the call volume during a meeting with earbuds in, and SwipeMute takes that for a swipe and mutes or unmutes you, pressing the meeting's own button when it can. Install only apps you trust; any app can already switch the phone's system microphone mute without SwipeMute.
 - Single press, double tap and the other press gestures cannot be used. During a call the FreeBuds Pro 4 send single press and double tap as "hang up" to the phone's call system, and the other presses send nothing to Android.
 - Meeting labels are read from Meet and Teams in the phone's language, with English as a fallback. A language set for Meet or Teams alone, or Teams in a work profile, gets the English labels only; with any other label SwipeMute uses the system mute.
+
+## How this project is built
+
+SwipeMute is written with heavy AI assistance and human ownership. A coding agent does most of the writing, and the maintainer coordinates it: deciding what gets built, reviewing every change, and owning the result. The badge at the top of this page says it plainly and links here.
